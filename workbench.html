@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workbench — Payroll Support Automation · Biotale</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F4F8;--white:#FFFFFF;--muted:#ECEEF2;--muted2:#F7F8FA;--border:#E2E4EA;--border-l:#EDEEF3;
+  --blue:#0143FF;--blue-bg:#EBF0FF;--blue-dim:rgba(1,67,255,0.07);
+  --cyan:#20CEFE;--cyan-bg:rgba(32,206,254,0.1);
+  --green:#0D9668;--green-bg:#E6F4EE;--green-d:#047857;
+  --amber:#D97706;--amber-bg:#FFF7E6;
+  --red:#DC2626;--red-bg:#FFF0F0;
+  --purple:#7C3AED;--purple-bg:#F2EEFF;
+  --orange:#EA580C;--orange-bg:#FFF2EA;
+  --t1:#0F172A;--t2:#475569;--t3:#94A3B8;--t4:#CBD5E1;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --serif:'DM Serif Display',Georgia,serif;
+  --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --spring:cubic-bezier(0.34,1.56,0.64,1);
+  --sh-sm:0 1px 3px rgba(0,0,0,0.05);
+  --sh-md:0 4px 16px rgba(0,0,0,0.07);
+  --sh-lg:0 16px 48px rgba(0,0,0,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue-dim);color:var(--blue)}
+
+/* ─── Animations ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{opacity:0.6}50%{opacity:1}100%{opacity:0.6}}
+@keyframes popIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+@keyframes connectorFlow{0%{stroke-dashoffset:20}100%{stroke-dashoffset:0}}
+@keyframes nodeGlow{0%,100%{box-shadow:0 0 0 0 rgba(1,67,255,0)}50%{box-shadow:0 0 0 6px rgba(1,67,255,0.12)}}
+@keyframes typeIn{from{width:0;opacity:0}to{width:100%;opacity:1}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+@keyframes streamLine{0%{opacity:0;transform:translateX(-4px)}100%{opacity:1;transform:translateX(0)}}
+
+/* ─── App Shell ─── */
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh;overflow:hidden}
+
+/* ─── Top Bar ─── */
+.topbar{background:var(--white);border-bottom:1px solid var(--border-l);display:flex;align-items:center;gap:0;padding:0 16px;z-index:50;box-shadow:var(--sh-sm)}
+.topbar-logo{display:flex;align-items:center;gap:8px;padding-right:16px;border-right:1px solid var(--border-l);margin-right:12px;flex-shrink:0}
+.topbar-logo-text{font-size:14px;font-weight:800;letter-spacing:-0.2px}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;flex:1}
+.bc-link{color:var(--t3);font-weight:600;cursor:pointer;transition:color 0.15s;display:flex;align-items:center;gap:4px;padding:3px 6px;border-radius:5px}
+.bc-link:hover{color:var(--blue);background:var(--blue-bg)}
+.bc-sep{color:var(--t4);font-size:10px}
+.bc-current{font-weight:800;color:var(--t1)}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tb-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:7px;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;border:1.5px solid transparent}
+.tb-btn-ghost{color:var(--t2);border-color:var(--border);background:var(--white)}
+.tb-btn-ghost:hover{border-color:var(--t3);color:var(--t1)}
+.tb-btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tb-btn-primary:hover{background:#0035D4;transform:translateY(-1px);box-shadow:0 4px 12px rgba(1,67,255,0.25)}
+.tb-btn-green{background:var(--green);color:#fff;border-color:var(--green)}
+.tb-btn-green:hover{background:var(--green-d)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.topbar-divider{width:1px;height:20px;background:var(--border-l);margin:0 4px}
+
+/* ─── Body Split ─── */
+.body{display:grid;grid-template-columns:200px 1fr;overflow:hidden;height:100%}
+
+/* ─── Left Nav ─── */
+.leftnav{background:var(--white);border-right:1px solid var(--border-l);display:flex;flex-direction:column;overflow-y:auto;padding:12px 8px}
+.leftnav::-webkit-scrollbar{display:none}
+.nav-section-label{font-size:9px;font-weight:700;color:var(--t4);text-transform:uppercase;letter-spacing:1.2px;padding:8px 8px 4px;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:all 0.15s;font-size:12px;font-weight:500;color:var(--t2);border:1px solid transparent;margin-bottom:1px}
+.nav-item:hover{background:var(--muted);color:var(--t1)}
+.nav-item.active{background:var(--blue-bg);color:var(--blue);font-weight:700;border-color:rgba(1,67,255,0.1)}
+.nav-item .ni{font-size:13px;width:18px;text-align:center;flex-shrink:0}
+.nav-item .nbadge{margin-left:auto;font-size:9px;font-family:var(--mono);font-weight:700;background:var(--muted);color:var(--t4);padding:1px 5px;border-radius:4px}
+.nav-item.active .nbadge{background:rgba(1,67,255,0.12);color:var(--blue)}
+.nav-divider{height:1px;background:var(--border-l);margin:8px 4px}
+
+/* ─── Main Panel ─── */
+.main-panel{overflow:hidden;display:flex;flex-direction:column}
+
+/* ─── Tab Bar ─── */
+.tab-bar{background:var(--white);border-bottom:1px solid var(--border-l);display:flex;align-items:stretch;padding:0 24px;gap:2px;overflow-x:auto;flex-shrink:0}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:6px;padding:0 14px;height:42px;border:none;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:500;color:var(--t3);background:transparent;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;border-radius:8px 8px 0 0}
+.tab:hover{color:var(--t2);background:var(--muted2)}
+.tab.active{color:var(--blue);font-weight:700;background:var(--blue-bg);border-bottom-color:var(--blue)}
+.tab-dot{width:6px;height:6px;border-radius:3px;flex-shrink:0}
+.tab-count{font-size:9px;font-family:var(--mono);font-weight:700;padding:1px 5px;border-radius:4px;background:var(--muted);color:var(--t4)}
+.tab.active .tab-count{background:rgba(1,67,255,0.12);color:var(--blue)}
+
+/* ─── Content ─── */
+.content{flex:1;overflow-y:auto;padding:24px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--t4);border-radius:2px}
+
+/* ─── Cards & Surfaces ─── */
+.card{background:var(--white);border:1.5px solid var(--border-l);border-radius:14px;box-shadow:var(--sh-sm)}
+.card-head{padding:16px 20px;border-bottom:1px solid var(--border-l);display:flex;align-items:center;justify-content:space-between}
+.card-head-title{font-size:13px;font-weight:800;color:var(--t1);letter-spacing:-0.2px}
+.card-head-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.card-body{padding:20px}
+
+/* ─── Badges ─── */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:0.3px;text-transform:uppercase}
+.badge-blue{color:var(--blue);background:var(--blue-bg)}
+.badge-green{color:var(--green);background:var(--green-bg)}
+.badge-amber{color:var(--amber);background:var(--amber-bg)}
+.badge-red{color:var(--red);background:var(--red-bg)}
+.badge-purple{color:var(--purple);background:var(--purple-bg)}
+.badge-muted{color:var(--t3);background:var(--muted)}
+.badge-active{color:var(--green);background:var(--green-bg)}
+.badge-dark{color:#fff;background:var(--t1)}
+
+/* ─── Buttons ─── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:8px;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s var(--ease);border:1.5px solid transparent}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 3px 10px rgba(1,67,255,0.2)}
+.btn-primary:hover{background:#0035D4}
+.btn-outline{background:var(--white);color:var(--t2);border-color:var(--border)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-ghost{background:transparent;color:var(--t3);border-color:transparent}
+.btn-ghost:hover{color:var(--t1);background:var(--muted)}
+.btn-green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-green:hover{background:var(--green-d)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
+
+/* ─── Section label ─── */
+.sec-label{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border-l)}
+
+/* ══════════════════════════════════════
+   TAB: OVERVIEW
+══════════════════════════════════════ */
+.overview-hero{background:linear-gradient(135deg,#0143FF 0%,#0050e0 60%,#003db8 100%);border-radius:16px;padding:28px 32px;margin-bottom:20px;position:relative;overflow:hidden;cursor:default;animation:fadeUp 0.4s var(--ease) both}
+.overview-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:100px;background:rgba(32,206,254,0.12);pointer-events:none}
+.overview-hero::after{content:'';position:absolute;bottom:-30px;left:20%;width:150px;height:150px;border-radius:75px;background:rgba(255,255,255,0.04);pointer-events:none}
+.oh-label{font-size:9px;font-weight:700;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px}
+.oh-title{font-family:var(--serif);font-size:28px;color:#fff;line-height:1.15;margin-bottom:8px;position:relative;z-index:1}
+.oh-title em{font-style:italic;color:var(--cyan)}
+.oh-desc{font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6;max-width:560px;margin-bottom:20px;position:relative;z-index:1}
+.oh-metrics{display:flex;gap:32px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.12);position:relative;z-index:1}
+.oh-metric-val{font-size:26px;font-weight:800;font-family:var(--mono);color:#fff;line-height:1;letter-spacing:-0.5px}
+.oh-metric-label{font-size:9px;color:rgba(255,255,255,0.4);text-transform:uppercase;font-weight:600;letter-spacing:0.4px;margin-top:4px}
+.oh-status{position:absolute;top:20px;right:24px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:5px 10px;z-index:1}
+.oh-status-dot{width:6px;height:6px;border-radius:3px;background:#4ade80;animation:pulse 2s infinite}
+.oh-status-text{font-size:10px;font-weight:700;color:rgba(255,255,255,0.8)}
+
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.info-block{padding:18px 20px;border-radius:12px;background:var(--white);border:1.5px solid var(--border-l)}
+.info-block-label{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.info-block-text{font-size:13px;color:var(--t2);line-height:1.7}
+.meta-row{display:flex;align-items:center;gap:16px;margin-top:14px}
+.meta-chip{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t3);font-weight:600}
+
+/* ══════════════════════════════════════
+   TAB: WORKFLOW BUILDER
+══════════════════════════════════════ */
+.workflow-canvas{background:var(--white);border:1.5px solid var(--border-l);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.canvas-toolbar{padding:12px 16px;border-bottom:1px solid var(--border-l);display:flex;align-items:center;gap:8px;background:var(--muted2)}
+.canvas-inner{padding:32px 24px;position:relative;min-height:480px;background-image:radial-gradient(circle, var(--border-l) 1px, transparent 1px);background-size:24px 24px}
+.wf-pipeline{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;max-width:620px;margin:0 auto}
+.wf-node{width:100%;position:relative}
+.wf-node-card{display:flex;align-items:flex-start;gap:14px;padding:16px 20px;border-radius:14px;background:var(--white);border:2px solid var(--border-l);cursor:pointer;transition:all 0.25s var(--ease);position:relative;z-index:2}
+.wf-node-card:hover,.wf-node-card.selected{border-color:var(--blue);box-shadow:0 4px 20px rgba(1,67,255,0.1);animation:nodeGlow 2s ease-in-out infinite}
+.wf-node-card.running{border-color:var(--green);box-shadow:0 4px 20px rgba(13,150,104,0.12)}
+.wf-node-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.wf-node-body{flex:1;min-width:0}
+.wf-node-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px}
+.wf-node-title{font-size:14px;font-weight:800;color:var(--t1);margin-bottom:4px;letter-spacing:-0.2px}
+.wf-node-desc{font-size:11px;color:var(--t3);line-height:1.5}
+.wf-node-actions{display:flex;align-items:center;gap:6px;margin-top:10px}
+.wf-node-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:0.3px}
+.wf-connector{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 0;position:relative;z-index:1}
+.wf-conn-line{width:2px;height:32px;background:linear-gradient(to bottom,var(--border),var(--blue-dim));position:relative}
+.wf-conn-line.animated::after{content:'';position:absolute;top:0;left:-2px;width:6px;height:6px;border-radius:3px;background:var(--blue);animation:connDot 1.5s ease-in-out infinite}
+@keyframes connDot{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+.wf-conn-arrow{width:8px;height:8px;border-right:2px solid var(--t4);border-bottom:2px solid var(--t4);transform:rotate(45deg);margin-top:-4px}
+.add-node-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border:2px dashed var(--border);border-radius:10px;background:transparent;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--t4);cursor:pointer;transition:all 0.2s;margin-top:8px}
+.add-node-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-dim)}
+
+/* Node inspector panel */
+.node-inspector{background:var(--white);border:1.5px solid var(--border-l);border-radius:14px;padding:20px;animation:slideRight 0.3s var(--ease) both}
+.ni-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border-l)}
+.ni-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ni-title{font-size:14px;font-weight:800;color:var(--t1)}
+.ni-type{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px}
+.ni-field{margin-bottom:14px}
+.ni-field label{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px}
+.ni-input{width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:12px;color:var(--t1);outline:none;transition:all 0.2s;background:var(--white)}
+.ni-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-dim)}
+.ni-textarea{resize:none;height:80px;line-height:1.5}
+.ni-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394A3B8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;cursor:pointer}
+
+/* ══════════════════════════════════════
+   TAB: PROMPT PLAYGROUND
+══════════════════════════════════════ */
+.playground-shell{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:calc(100vh - 160px)}
+.prompt-editor-wrap{display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.prompt-header{display:flex;align-items:center;justify-content:space-between}
+.prompt-version{font-size:10px;font-weight:700;color:var(--t3);font-family:var(--mono);display:flex;align-items:center;gap:6px}
+.code-editor{background:#0F1629;border-radius:14px;overflow:hidden;flex:1;display:flex;flex-direction:column;border:1px solid #1e2a45}
+.code-toolbar{padding:10px 16px;background:#0a0f1e;border-bottom:1px solid #1e2a45;display:flex;align-items:center;gap:8px}
+.code-dots{display:flex;gap:5px}
+.code-dot{width:10px;height:10px;border-radius:5px}
+.code-filename{font-size:10px;font-weight:600;color:#4a5568;font-family:var(--mono);margin-left:4px}
+.code-content{flex:1;overflow-y:auto;padding:20px}
+.code-content::-webkit-scrollbar{width:4px}
+.code-content::-webkit-scrollbar-thumb{background:#1e2a45;border-radius:2px}
+.code-line{display:flex;gap:14px;font-family:var(--mono);font-size:12px;line-height:1.8;animation:streamLine 0.2s ease both}
+.code-lnum{color:#2d3a52;min-width:20px;text-align:right;user-select:none;flex-shrink:0}
+.code-text{flex:1;white-space:pre-wrap;word-break:break-word}
+.kw{color:#7dd3fc}
+.val{color:#86efac}
+.str{color:#fca5a5}
+.cmt{color:#374151;font-style:italic}
+.num{color:#f9a8d4}
+.op{color:#c4b5fd}
+
+/* Output panel */
+.output-panel{display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.output-area{background:var(--white);border:1.5px solid var(--border-l);border-radius:14px;flex:1;overflow:hidden;display:flex;flex-direction:column}
+.output-toolbar{padding:10px 14px;border-bottom:1px solid var(--border-l);display:flex;align-items:center;gap:8px;background:var(--muted2)}
+.output-body{flex:1;overflow-y:auto;padding:18px 20px}
+.output-body::-webkit-scrollbar{width:3px}
+.output-msg{padding:12px 14px;border-radius:10px;margin-bottom:10px;font-size:13px;line-height:1.65;animation:fadeUp 0.3s var(--ease) both}
+.output-msg.system{background:var(--blue-bg);border-left:3px solid var(--blue);color:var(--t2)}
+.output-msg.user{background:var(--muted2);border:1px solid var(--border-l);color:var(--t2)}
+.output-msg.assistant{background:var(--green-bg);border-left:3px solid var(--green);color:var(--t2)}
+.output-msg.thinking{background:var(--amber-bg);border-left:3px solid var(--amber);color:var(--amber);font-family:var(--mono);font-size:11px;animation:shimmer 1.5s infinite}
+.msg-label{font-size:9px;font-weight:700;color:var(--t4);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px}
+.test-input-wrap{display:flex;gap:8px}
+.test-input{flex:1;padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:var(--sans);font-size:13px;color:var(--t1);outline:none;transition:all 0.2s;background:var(--white)}
+.test-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-dim)}
+.run-btn{padding:10px 18px;border-radius:9px;background:var(--blue);color:#fff;border:none;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.2s;flex-shrink:0}
+.run-btn:hover{background:#0035D4;transform:translateY(-1px)}
+.run-btn.loading{background:var(--t3);cursor:wait}
+.run-btn .spinner{width:12px;height:12px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite}
+.token-meter{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--t3);font-family:var(--mono)}
+.token-bar{flex:1;height:4px;background:var(--muted);border-radius:2px;overflow:hidden}
+.token-fill{height:100%;border-radius:2px;transition:width 0.5s var(--ease)}
+
+/* ══════════════════════════════════════
+   TAB: AGENT EVALS
+══════════════════════════════════════ */
+.evals-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.eval-metric{padding:16px 18px;border-radius:12px;background:var(--white);border:1.5px solid var(--border-l)}
+.eval-metric-val{font-size:26px;font-weight:800;font-family:var(--mono);letter-spacing:-0.5px;line-height:1}
+.eval-metric-label{font-size:10px;color:var(--t3);text-transform:uppercase;font-weight:600;letter-spacing:0.3px;margin-top:4px}
+.eval-metric-trend{font-size:10px;font-weight:700;margin-top:6px;display:flex;align-items:center;gap:3px}
+
+.eval-run-card{background:var(--white);border:1.5px solid var(--border-l);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.eval-run-header{padding:14px 18px;border-bottom:1px solid var(--border-l);display:flex;align-items:center;gap:12px;cursor:pointer;transition:background 0.15s}
+.eval-run-header:hover{background:var(--muted2)}
+.eval-run-id{font-size:10px;font-weight:700;font-family:var(--mono);color:var(--t3)}
+.eval-run-title{font-size:13px;font-weight:700;color:var(--t1);flex:1}
+.eval-score-pill{padding:4px 10px;border-radius:100px;font-size:11px;font-weight:800;font-family:var(--mono)}
+.eval-checks{padding:0}
+.eval-check{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border-l);font-size:12px;color:var(--t2);transition:background 0.15s}
+.eval-check:last-child{border-bottom:none}
+.eval-check:hover{background:var(--muted2)}
+.check-icon{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.check-pass{background:var(--green-bg);color:var(--green)}
+.check-fail{background:var(--red-bg);color:var(--red)}
+.check-warn{background:var(--amber-bg);color:var(--amber)}
+.check-title{flex:1;font-weight:600}
+.check-score{font-family:var(--mono);font-size:11px;font-weight:700}
+.check-detail{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* ══════════════════════════════════════
+   TAB: GUARDRAILS
+══════════════════════════════════════ */
+.guardrail-card{background:var(--white);border:1.5px solid var(--border-l);border-radius:14px;overflow:hidden;margin-bottom:12px;transition:all 0.2s}
+.guardrail-card:hover{border-color:var(--red);box-shadow:0 2px 12px rgba(220,38,38,0.06)}
+.guardrail-header{padding:14px 18px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.guardrail-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.guardrail-title{font-size:13px;font-weight:700;color:var(--t1);flex:1}
+.guardrail-severity{font-size:9px;font-weight:800;padding:3px 8px;border-radius:5px;text-transform:uppercase;letter-spacing:0.4px}
+.guardrail-body{padding:0 18px 14px;font-size:12px;color:var(--t2);line-height:1.6;display:none}
+.guardrail-card.open .guardrail-body{display:block}
+.guardrail-test-row{display:flex;gap:8px;margin-top:10px}
+.guardrail-test-input{flex:1;padding:7px 11px;border:1.5px solid var(--border);border-radius:7px;font-family:var(--sans);font-size:12px;outline:none;background:var(--muted2)}
+.guardrail-test-input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,0.06)}
+.test-result{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;margin-top:8px;animation:popIn 0.2s var(--spring) both}
+.test-result.pass{background:var(--green-bg);color:var(--green)}
+.test-result.fail{background:var(--red-bg);color:var(--red)}
+
+/* ══════════════════════════════════════
+   TAB: DATA SOURCES
+══════════════════════════════════════ */
+.source-card{background:var(--white);border:1.5px solid var(--border-l);border-radius:14px;padding:18px 20px;margin-bottom:12px;display:flex;align-items:center;gap:16px;transition:all 0.2s;cursor:pointer}
+.source-card:hover{border-color:var(--blue);box-shadow:var(--sh-md)}
+.source-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.source-body{flex:1;min-width:0}
+.source-title{font-size:13px;font-weight:800;color:var(--t1);margin-bottom:3px}
+.source-meta{font-size:11px;color:var(--t3)}
+.source-status{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:5px 10px;border-radius:6px}
+.source-status.connected{color:var(--green);background:var(--green-bg)}
+.source-status.disconnected{color:var(--amber);background:var(--amber-bg)}
+.source-actions{display:flex;gap:6px}
+
+/* ══════════════════════════════════════
+   TAB: ROI MODEL
+══════════════════════════════════════ */
+.roi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.roi-metric{padding:18px 20px;border-radius:12px;background:var(--white);border:1.5px solid var(--border-l)}
+.roi-metric-val{font-size:28px;font-weight:800;font-family:var(--mono);letter-spacing:-1px;line-height:1}
+.roi-metric-label{font-size:10px;color:var(--t3);text-transform:uppercase;font-weight:600;letter-spacing:0.3px;margin-top:5px}
+.roi-slider-row{margin-bottom:16px}
+.roi-slider-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.roi-slider-name{font-size:12px;font-weight:600;color:var(--t2)}
+.roi-slider-val{font-size:12px;font-weight:800;font-family:var(--mono);color:var(--blue)}
+input[type=range]{width:100%;height:5px;-webkit-appearance:none;background:var(--muted);border-radius:3px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:8px;background:var(--blue);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.15);cursor:pointer}
+
+/* ══════════════════════════════════════
+   TAB: GOVERNANCE
+══════════════════════════════════════ */
+.gov-checklist{background:var(--white);border:1.5px solid var(--border-l);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.gov-item{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--border-l);cursor:pointer;transition:background 0.15s}
+.gov-item:last-child{border-bottom:none}
+.gov-item:hover{background:var(--muted2)}
+.gov-checkbox{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;font-size:11px}
+.gov-checkbox.checked{background:var(--green);border-color:var(--green);color:#fff}
+.gov-checkbox.pending{background:var(--amber-bg);border-color:var(--amber)}
+.gov-item-text{flex:1}
+.gov-item-title{font-size:12px;font-weight:700;color:var(--t1)}
+.gov-item-sub{font-size:11px;color:var(--t3);margin-top:1px}
+.gov-item-owner{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--muted);color:var(--t3);white-space:nowrap}
+
+/* ══════════════════════════════════════
+   TAB: COLLABORATION
+══════════════════════════════════════ */
+.collab-thread{background:var(--white);border:1.5px solid var(--border-l);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.comment-row{display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border-l)}
+.comment-row:last-child{border-bottom:none}
+.comment-avatar{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.comment-body{flex:1}
+.comment-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.comment-author{font-size:12px;font-weight:800;color:var(--t1)}
+.comment-time{font-size:10px;color:var(--t4)}
+.comment-text{font-size:12px;color:var(--t2);line-height:1.6}
+.comment-actions{display:flex;gap:10px;margin-top:7px}
+.comment-action{font-size:10px;font-weight:700;color:var(--t3);cursor:pointer;transition:color 0.15s}
+.comment-action:hover{color:var(--blue)}
+.comment-input-wrap{display:flex;gap:8px;padding:14px 18px;background:var(--muted2);border-top:1px solid var(--border-l)}
+.comment-input{flex:1;padding:9px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:var(--sans);font-size:12px;outline:none;background:var(--white)}
+.comment-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-dim)}
+
+/* Activity log */
+.activity-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-l);font-size:12px}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:4px;margin-top:4px;flex-shrink:0}
+.activity-text{color:var(--t2);flex:1;line-height:1.5}
+.activity-text strong{color:var(--t1)}
+.activity-time{font-size:10px;color:var(--t4);font-family:var(--mono);flex-shrink:0}
+
+/* ─── Misc utils ─── */
+.tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:0.3px}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--t4);border-radius:2px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ══════════════════════════════════════
+   REVIEW MODAL — slide-over from right
+══════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,0.35);backdrop-filter:blur(3px);
+  z-index:200;display:flex;align-items:stretch;justify-content:flex-end;
+  animation:fadeIn 0.18s ease both;
+}
+.modal-overlay.closing{animation:fadeIn 0.18s ease reverse both}
+
+.review-drawer{
+  width:440px;background:var(--white);
+  border-left:1px solid var(--border-l);
+  display:flex;flex-direction:column;
+  box-shadow:-12px 0 48px rgba(0,0,0,0.12);
+  animation:drawerIn 0.28s var(--ease) both;
+  overflow:hidden;
+}
+@keyframes drawerIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+.drawer-head{
+  padding:18px 22px;border-bottom:1px solid var(--border-l);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.drawer-title{font-size:15px;font-weight:800;color:var(--t1);letter-spacing:-0.2px}
+.drawer-close{
+  width:28px;height:28px;border-radius:7px;border:none;
+  background:var(--muted);color:var(--t3);font-size:16px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s;
+}
+.drawer-close:hover{background:var(--red-bg);color:var(--red)}
+
+.drawer-body{flex:1;overflow-y:auto;padding:22px}
+.drawer-footer{
+  padding:16px 22px;border-top:1px solid var(--border-l);
+  display:flex;gap:8px;flex-shrink:0;background:var(--muted2);
+}
+
+/* Reviewer chips */
+.reviewers-grid{display:flex;flex-direction:column;gap:7px;margin-bottom:4px}
+.reviewer-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:10px;
+  border:1.5px solid var(--border-l);background:var(--white);
+  cursor:pointer;transition:all 0.15s;
+}
+.reviewer-row:hover{border-color:var(--t4)}
+.reviewer-row.selected{border-color:var(--blue);background:var(--blue-bg)}
+.reviewer-cb{
+  width:18px;height:18px;border-radius:5px;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+  flex-shrink:0;transition:all 0.15s;color:transparent;
+}
+.reviewer-row.selected .reviewer-cb{background:var(--blue);border-color:var(--blue);color:#fff}
+.reviewer-avatar{
+  width:30px;height:30px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.reviewer-info{flex:1}
+.reviewer-name{font-size:12px;font-weight:700;color:var(--t1)}
+.reviewer-role{font-size:10px;color:var(--t3);margin-top:1px}
+
+/* Form fields inside drawer */
+.field-label{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.6px;display:block;margin-bottom:6px}
+.field-input{
+  width:100%;padding:9px 13px;border:1.5px solid var(--border);
+  border-radius:9px;font-family:var(--sans);font-size:13px;color:var(--t1);
+  outline:none;transition:all 0.2s;background:var(--white);
+}
+.field-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-dim)}
+.field-textarea{resize:none;height:90px;line-height:1.55}
+.field-group{margin-bottom:18px}
+
+/* Share scope toggle */
+.scope-toggle{display:flex;gap:6px}
+.scope-opt{
+  flex:1;padding:9px 12px;border-radius:9px;border:1.5px solid var(--border-l);
+  background:var(--white);text-align:center;cursor:pointer;transition:all 0.15s;
+}
+.scope-opt.on{border-color:var(--blue);background:var(--blue-bg)}
+.scope-opt-title{font-size:11px;font-weight:700;color:var(--t2)}
+.scope-opt.on .scope-opt-title{color:var(--blue)}
+.scope-opt-sub{font-size:9.5px;color:var(--t4);margin-top:2px}
+.scope-opt.on .scope-opt-sub{color:rgba(1,67,255,0.5)}
+
+/* Status banner — topbar state change */
+.review-status-banner{
+  display:flex;align-items:center;gap:7px;
+  padding:4px 12px;border-radius:7px;
+  font-size:11px;font-weight:700;
+  background:var(--amber-bg);color:var(--amber);
+  border:1px solid rgba(217,119,6,0.2);
+  animation:fadeIn 0.3s ease both;
+}
+.review-status-dot{width:6px;height:6px;border-radius:3px;background:var(--amber);animation:pulse 1.5s infinite}
+
+/* ══════════════════════════════════════
+   TAB: STAKEHOLDER VOTING
+══════════════════════════════════════ */
+.vote-summary-bar{
+  padding:18px 22px;border-radius:14px;
+  background:linear-gradient(135deg,#0143FF 0%,#0050e0 100%);
+  margin-bottom:18px;display:flex;align-items:center;gap:24px;
+  position:relative;overflow:hidden;
+}
+.vote-summary-bar::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:140px;height:140px;border-radius:70px;
+  background:rgba(32,206,254,0.1);pointer-events:none;
+}
+.vsb-metric{text-align:center}
+.vsb-val{font-size:26px;font-weight:800;font-family:var(--mono);color:#fff;line-height:1}
+.vsb-lbl{font-size:9px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px;margin-top:4px}
+.vsb-divider{width:1px;background:rgba(255,255,255,0.12);align-self:stretch}
+.vsb-progress{flex:1}
+.vsb-progress-label{font-size:11px;font-weight:700;color:rgba(255,255,255,0.7);margin-bottom:8px}
+.vsb-track{height:8px;background:rgba(255,255,255,0.12);border-radius:4px;overflow:hidden}
+.vsb-fill{height:100%;background:#fff;border-radius:4px;transition:width 0.8s var(--ease)}
+.vsb-deadline{font-size:10px;color:rgba(255,255,255,0.4);margin-top:6px;font-family:var(--mono)}
+
+/* Vote card */
+.vote-card{
+  background:var(--white);border:1.5px solid var(--border-l);
+  border-radius:14px;overflow:hidden;margin-bottom:10px;
+  transition:all 0.22s var(--ease);
+  animation:fadeUp 0.35s var(--ease) both;
+}
+.vote-card:hover{box-shadow:var(--sh-md)}
+.vote-card-head{
+  padding:14px 18px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--border-l);
+}
+.vote-card-rank{
+  font-family:var(--mono);font-size:10px;font-weight:800;
+  color:var(--t4);width:16px;text-align:center;flex-shrink:0;
+}
+.vote-card-icon{
+  width:34px;height:34px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;
+}
+.vote-card-title{font-size:13px;font-weight:800;color:var(--t1);flex:1}
+.vote-card-quadrant{
+  font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+  padding:3px 8px;border-radius:5px;flex-shrink:0;
+}
+.vote-card-body{padding:12px 18px;font-size:12px;color:var(--t2);line-height:1.6}
+.vote-card-metrics{
+  display:flex;gap:18px;padding:10px 18px;
+  border-top:1px solid var(--border-l);background:var(--muted2);
+  font-size:11px;flex-wrap:wrap;
+}
+.vcm-item{display:flex;align-items:center;gap:5px}
+.vcm-val{font-family:var(--mono);font-weight:800}
+.vcm-lbl{color:var(--t3);font-weight:600}
+
+/* Stakeholder vote rows */
+.stakeholder-votes{background:var(--white);border:1.5px solid var(--border-l);border-radius:14px;overflow:hidden;margin-top:18px}
+.sv-head{padding:14px 18px;border-bottom:1px solid var(--border-l);display:flex;align-items:center;justify-content:space-between}
+.sv-title{font-size:13px;font-weight:800;color:var(--t1)}
+.sv-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 18px;border-bottom:1px solid var(--border-l);
+  font-size:12px;transition:background 0.14s;
+}
+.sv-row:last-child{border-bottom:none}
+.sv-row:hover{background:var(--muted2)}
+.sv-avatar{
+  width:30px;height:30px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.sv-info{flex:1}
+.sv-name{font-size:12px;font-weight:700;color:var(--t1)}
+.sv-meta{font-size:10px;color:var(--t3);margin-top:1px}
+.sv-vote-status{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sv-vote-label{font-size:10px;font-weight:800;padding:3px 9px;border-radius:5px}
+.sv-vote-label.approved{background:var(--green-bg);color:var(--green)}
+.sv-vote-label.conditional{background:var(--amber-bg);color:var(--amber)}
+.sv-vote-label.pending{background:var(--muted);color:var(--t3)}
+.sv-vote-label.declined{background:var(--red-bg);color:var(--red)}
+.sv-comment{font-size:11px;color:var(--t3);font-style:italic;margin-top:3px;line-height:1.4}
+.sv-time{font-size:9.5px;color:var(--t4);font-family:var(--mono);flex-shrink:0}
+
+/* Cast vote inline panel */
+.cast-vote-panel{
+  background:var(--blue-bg);border:1.5px solid rgba(1,67,255,0.15);
+  border-radius:14px;padding:20px;margin-top:14px;
+  animation:fadeUp 0.3s var(--ease) both;
+}
+.cv-title{font-size:13px;font-weight:800;color:var(--t1);margin-bottom:14px}
+.cv-options{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.cv-opt{
+  flex:1;min-width:120px;padding:12px 14px;border-radius:10px;
+  border:1.5px solid var(--border);background:var(--white);
+  cursor:pointer;text-align:center;transition:all 0.2s var(--ease));
+}
+.cv-opt:hover{transform:translateY(-2px)}
+.cv-opt.approve-opt:hover,.cv-opt.approve-opt.sel{border-color:var(--green);background:var(--green-bg)}
+.cv-opt.approve-opt.sel .cv-opt-icon,.cv-opt.approve-opt:hover .cv-opt-icon{color:var(--green)}
+.cv-opt.approve-opt.sel .cv-opt-label,.cv-opt.approve-opt:hover .cv-opt-label{color:var(--green)}
+.cv-opt.cond-opt:hover,.cv-opt.cond-opt.sel{border-color:var(--amber);background:var(--amber-bg)}
+.cv-opt.cond-opt.sel .cv-opt-icon,.cv-opt.cond-opt:hover .cv-opt-icon{color:var(--amber)}
+.cv-opt.cond-opt.sel .cv-opt-label,.cv-opt.cond-opt:hover .cv-opt-label{color:var(--amber)}
+.cv-opt.decline-opt:hover,.cv-opt.decline-opt.sel{border-color:var(--red);background:var(--red-bg)}
+.cv-opt.decline-opt.sel .cv-opt-icon,.cv-opt.decline-opt:hover .cv-opt-icon{color:var(--red)}
+.cv-opt.decline-opt.sel .cv-opt-label,.cv-opt.decline-opt:hover .cv-opt-label{color:var(--red)}
+.cv-opt-icon{font-size:20px;margin-bottom:5px;transition:color 0.15s}
+.cv-opt-label{font-size:11px;font-weight:800;color:var(--t2);transition:color 0.15s}
+.cv-opt-sub{font-size:9px;color:var(--t4);margin-top:2px}
+
+/* Tally bar */
+.tally-row{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 0;border-bottom:1px solid var(--border-l);font-size:12px;
+}
+.tally-row:last-child{border-bottom:none}
+.tally-label{width:100px;font-weight:700}
+.tally-bar-track{flex:1;height:7px;background:var(--muted);border-radius:4px;overflow:hidden}
+.tally-bar-fill{height:100%;border-radius:4px;animation:barGrow 0.7s var(--ease) both}
+.tally-count{font-family:var(--mono);font-size:12px;font-weight:800;min-width:18px;text-align:right}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══ TOP BAR ══ -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <svg width="20" height="26" viewBox="0 0 31.72 40" fill="none"><g clip-path="url(#l1)"><path d="M31.72 19.98c-6.46-6.46-16.98-6.46-23.45 0l-5.85 5.85c-3.23 3.23-3.23 8.47 0 11.7 3.23 3.24 8.47 3.24 11.7 0l17.6-17.55z" fill="#0143FF"/><path d="M31.72 19.98c-6.46 6.47-16.98 6.47-23.45 0l-5.85-5.85c-3.23-3.23-3.23-8.47 0-11.7 3.23-3.24 8.47-3.24 11.7 0l17.6 17.55z" fill="#20CEFE"/><path d="M31.49 19.98c-6.38 6.28-16.63 6.28-23.02 0 6.39-6.28 16.64-6.28 23.02 0z" fill="#01FFFF" stroke="#01FFFF" stroke-width=".28"/></g><defs><clipPath id="l1"><rect width="31.72" height="40" fill="white"/></clipPath></defs></svg>
+      <span class="topbar-logo-text">Biotale</span>
+    </div>
+    <div class="breadcrumb">
+      <span class="bc-link" onclick="window.location='discovery.html'">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 6l6-4 6 4v7a1 1 0 01-1 1H3a1 1 0 01-1-1V6z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Home
+      </span>
+      <span class="bc-sep">›</span>
+      <span class="bc-link" onclick="window.location='use-case-cards.html'">Use Case Registry</span>
+      <span class="bc-sep">›</span>
+      <span class="bc-current">Payroll Support Automation</span>
+    </div>
+    <div class="topbar-actions">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t3)">
+        <span class="status-dot"></span>
+        <span style="font-weight:600">Active · Last run 12m ago</span>
+      </div>
+      <div class="topbar-divider"></div>
+      <button class="tb-btn tb-btn-ghost">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v4l2.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        History
+      </button>
+      <button class="tb-btn tb-btn-ghost">✏️ Edit</button>
+      <button class="tb-btn tb-btn-ghost" onclick="window.location='investment-case.html'">📊 Fit Analysis</button>
+      <div class="topbar-divider"></div>
+      <div id="reviewStatusWrap"></div>
+      <button class="tb-btn tb-btn-ghost" id="sendReviewBtn" onclick="openReviewDrawer()" style="border-color:var(--amber);color:var(--amber)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 4h12v8a1 1 0 01-1 1H3a1 1 0 01-1-1V4z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Send for Review
+      </button>
+      <button class="tb-btn tb-btn-primary" onclick="runAgent()">▶ Run Agent</button>
+    </div>
+  </header>
+
+  <!-- ══ BODY ══ -->
+  <div class="body">
+
+    <!-- ── Left Nav ── -->
+    <nav class="leftnav">
+      <div class="nav-section-label">Workbench</div>
+      <div class="nav-item active" onclick="switchTab('overview',this)"><span class="ni">📋</span>Overview</div>
+      <div class="nav-item" onclick="switchTab('workflow',this)"><span class="ni">⚡</span>Workflow Builder</div>
+      <div class="nav-item" onclick="switchTab('prompt',this)"><span class="ni">💻</span>Prompt Playground</div>
+      <div class="nav-item" onclick="switchTab('evals',this)"><span class="ni">⭐</span>Agent Evals <span class="nbadge">4</span></div>
+      <div class="nav-item" onclick="switchTab('guardrails',this)"><span class="ni">🛡️</span>Guardrails <span class="nbadge">5</span></div>
+      <div class="nav-item" onclick="switchTab('data',this)"><span class="ni">🗄️</span>Data Sources <span class="nbadge">3</span></div>
+      <div class="nav-item" onclick="switchTab('roi',this)"><span class="ni">💰</span>ROI Model</div>
+      <div class="nav-item" onclick="switchTab('governance',this)"><span class="ni">✅</span>Governance <span class="nbadge" style="background:var(--amber-bg);color:var(--amber)">3 open</span></div>
+      <div class="nav-item" onclick="switchTab('collab',this)"><span class="ni">💬</span>Collaboration <span class="nbadge">7</span></div>
+      <div class="nav-item" onclick="switchTab('voting',this)"><span class="ni">🗳️</span>Stakeholder Voting <span class="nbadge" id="voteNavBadge" style="background:var(--amber-bg);color:var(--amber)">3 votes</span></div>
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">Quick links</div>
+      <div class="nav-item" onclick="window.location='use-case-cards.html'"><span class="ni">←</span>Back to Registry</div>
+      <div class="nav-item"><span class="ni">📤</span>Share / Export</div>
+    </nav>
+
+    <!-- ── Main ── -->
+    <div class="main-panel">
+
+      <!-- Tab bar -->
+      <div class="tab-bar" id="tabBar">
+        <button class="tab active" onclick="switchTab('overview',this)"><span>📋</span>Overview</button>
+        <button class="tab" onclick="switchTab('workflow',this)"><span>⚡</span>Workflow Builder</button>
+        <button class="tab" onclick="switchTab('prompt',this)"><span>💻</span>Prompt Playground</button>
+        <button class="tab" onclick="switchTab('evals',this)"><span>⭐</span>Agent Evals <span class="tab-count">4</span></button>
+        <button class="tab" onclick="switchTab('guardrails',this)"><span>🛡️</span>Guardrails <span class="tab-count">5</span></button>
+        <button class="tab" onclick="switchTab('data',this)"><span>🗄️</span>Data Sources</button>
+        <button class="tab" onclick="switchTab('roi',this)"><span>💰</span>ROI Model</button>
+        <button class="tab" onclick="switchTab('governance',this)"><span>✅</span>Governance</button>
+        <button class="tab" onclick="switchTab('collab',this)"><span>💬</span>Collab <span class="tab-count">7</span></button>
+        <button class="tab" onclick="switchTab('voting',this)"><span>🗳️</span>Stakeholder Voting <span class="tab-count" id="voteTabCount">3</span></button>
+      </div>
+
+      <!-- Content panels -->
+      <div class="content" id="tabContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const UC = {
+  title: "Payroll Support Automation",
+  status: "active",
+  team: "Finance",
+  score: 95,
+  trigger: "Real-time (Event Trigger)",
+  lastRun: "12 mins ago",
+  problem: "The organization's core Finance and Tax expertise is centralized in the U.S. Hiring qualified experts in secondary regions (Canada, EU) is cost-prohibitive. As headcount grows 12% YoY, the manual workload increases linearly. Employees wait an average of 4 hours for payroll inquiries.",
+  objective: "Reduce operational costs and response times by 30% by automating support across the U.S., Canada, and Europe. Achieve a 70% deflection rate, 95% accuracy, and sub-5-minute response time.",
+  workflow: [
+    {id:'w1',name:"Employee Inquiry Event",icon:"📨",type:"trigger",color:"var(--blue)",bg:"var(--blue-bg)",desc:"Incoming payroll question via portal, Slack, or email. Supports text, voice transcription, and form submissions.",tags:["Webhook","Real-time","Multi-channel"]},
+    {id:'w2',name:"Knowledge Retrieval",icon:"🔍",type:"retrieval",color:"var(--purple)",bg:"var(--purple-bg)",desc:"RAG pipeline searches SharePoint KB, policy docs, and regional tax databases. Top-k=5 with MMR re-ranking.",tags:["RAG","SharePoint","Vector DB"]},
+    {id:'w3',name:"Payroll Agent",icon:"🤖",type:"agent",color:"var(--green)",bg:"var(--green-bg)",desc:"Generates contextual response using Claude 3.5 with multi-region compliance logic and jurisdiction detection.",tags:["Claude 3.5","Multi-region","Tool use"]},
+    {id:'w4',name:"Guardrail Check",icon:"🛡️",type:"validation",color:"var(--amber)",bg:"var(--amber-bg)",desc:"Validates accuracy, compliance, PII masking, and confidence threshold before delivery.",tags:["Confidence","PII","Compliance"]},
+    {id:'w5',name:"Respond or Escalate",icon:"💬",type:"routing",color:"var(--t3)",bg:"var(--muted)",desc:"If confidence ≥85%, deliver response. Otherwise route to human SME within 15-min SLA.",tags:["Routing","SLA","Fallback"]},
+  ],
+  evals: [
+    {id:'e1',name:"Source Faithfulness",target:"≥95%",score:97,status:"pass",detail:"Response grounded in retrieved SharePoint documents"},
+    {id:'e2',name:"Jurisdictional Accuracy",target:"100%",score:94,status:"warn",detail:"2 edge cases in Canadian provincial tax edge cases"},
+    {id:'e3',name:"Response Latency",target:"<5s",score:100,status:"pass",detail:"p50: 1.8s, p95: 3.4s, p99: 4.1s"},
+    {id:'e4',name:"Deflection Rate",target:"≥70%",score:73,status:"pass",detail:"738/1012 queries resolved without escalation (week avg)"},
+  ],
+  guardrails: [
+    {id:'g1',title:"No specific tax filing advice",severity:"critical",color:"var(--red)",bg:"var(--red-bg)",desc:'Detect and block responses that constitute specific tax advice. Always append: "Please consult your tax advisor for personalized guidance." Triggers on keywords: "you should file", "claim this deduction", "you qualify for".'},
+    {id:'g2',title:"PII masking — AES-256",severity:"critical",color:"var(--red)",bg:"var(--red-bg)",desc:"Automatically detect and redact SSN (XXX-XX-XXXX), bank account numbers (>7 consecutive digits), DOB formats. Log redaction events. Zero raw PII in response logs."},
+    {id:'g3',title:"Confidence threshold escalation",severity:"high",color:"var(--amber)",bg:"var(--amber-bg)",desc:"If agent confidence score < 85%, route to human SME automatically. Do not deliver uncertain responses to employees. Trigger: low_confidence_flag=true."},
+    {id:'g4',title:"Payroll modifications — human sign-off",severity:"high",color:"var(--amber)",bg:"var(--amber-bg)",desc:"Any response that involves changing payroll figures, tax withholdings, or direct deposit information must be flagged for human review before action is taken."},
+    {id:'g5',title:"Citation required",severity:"medium",color:"var(--blue)",bg:"var(--blue-bg)",desc:"Every factual claim must cite the specific SharePoint KB article, policy version, or regulation. Format: [Source: Policy-Name v2.3]. Reject uncited responses."},
+  ],
+  comments: [
+    {author:"Sarah Chen",role:"Head of Finance",avatar:"#0143FF",time:"2h ago",text:"The guardrail on tax advice is critical — please make sure we test against the Canadian provincial edge cases before go-live. Specifically GST/HST filing periods.",replies:1},
+    {author:"Marcus T.",role:"AI Ops Engineer",avatar:"#7C3AED",time:"4h ago",text:"Updated the RAG pipeline to include the 2025 EU payroll regulation docs. Coverage is now 94% of likely queries. Running evals now — should have results in 30 mins."},
+    {author:"Alex Kim",role:"Head of AI Ops",avatar:"#0D9668",time:"Yesterday",text:"Investment case is approved ✅ Board voted 4/5 in favor. We're greenlit for Q1 build. @Marcus please coordinate with infra on the SharePoint connector setup."},
+    {author:"Lisa Park",role:"Legal & Compliance",avatar:"#D97706",time:"2 days ago",text:"PII masking requirement: we need AES-256 specifically — SOC2 Type II requires this. Also need a full audit trail of all redaction events stored for 7 years per GDPR Article 30."},
+  ],
+};
+
+// ═══════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════
+let currentTab = 'overview';
+let selectedNode = null;
+
+function switchTab(tab, el) {
+  currentTab = tab;
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  // Find matching nav item
+  const allNavItems = document.querySelectorAll('.nav-item');
+  allNavItems.forEach(n => { if(n.textContent.toLowerCase().includes(tab) || (tab==='overview'&&n.textContent.includes('Overview'))) n.classList.add('active') });
+  if(el) el.classList.add('active');
+  renderTab(tab);
+}
+
+function renderTab(tab) {
+  const c = document.getElementById('tabContent');
+  c.style.opacity = '0';
+  c.style.transform = 'translateY(8px)';
+  setTimeout(() => {
+    c.innerHTML = '';
+    switch(tab) {
+      case 'overview': renderOverview(c); break;
+      case 'workflow': renderWorkflow(c); break;
+      case 'prompt': renderPrompt(c); break;
+      case 'evals': renderEvals(c); break;
+      case 'guardrails': renderGuardrails(c); break;
+      case 'data': renderData(c); break;
+      case 'roi': renderROI(c); break;
+      case 'governance': renderGovernance(c); break;
+      case 'collab': renderCollab(c); break;
+      case 'voting': renderVoting(c); break;
+    }
+    c.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+    c.style.opacity = '1';
+    c.style.transform = 'translateY(0)';
+  }, 80);
+}
+
+// ═══════════════════════════════════════════════
+// OVERVIEW
+// ═══════════════════════════════════════════════
+function renderOverview(c) {
+  c.innerHTML = `
+    <div class="overview-hero">
+      <div class="oh-status"><span class="oh-status-dot"></span><span class="oh-status-text">Active · Running</span></div>
+      <div class="oh-label">Payroll Support Automation · Finance · Invest Quadrant</div>
+      <div class="oh-title">Automate payroll support<br>across <em>every region, every language</em></div>
+      <p class="oh-desc">${UC.problem.split('.')[0]}. The AI agent handles 70% of queries autonomously — in under 5 minutes, across US, Canada, and the EU.</p>
+      <div class="oh-metrics">
+        <div><div class="oh-metric-val">95%</div><div class="oh-metric-label">Workbench score</div></div>
+        <div><div class="oh-metric-val">70%</div><div class="oh-metric-label">Deflection target</div></div>
+        <div><div class="oh-metric-val">$355K</div><div class="oh-metric-label">Year 1 savings</div></div>
+        <div><div class="oh-metric-val">7.2mo</div><div class="oh-metric-label">Payback period</div></div>
+        <div><div class="oh-metric-val"><5min</div><div class="oh-metric-label">Response time</div></div>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      <div class="info-block">
+        <div class="info-block-label">Problem Statement</div>
+        <div class="info-block-text">${UC.problem}</div>
+      </div>
+      <div class="info-block">
+        <div class="info-block-label">Objective</div>
+        <div class="info-block-text">${UC.objective}</div>
+        <div class="meta-row">
+          <span class="meta-chip">⏱ ${UC.trigger}</span>
+          <span class="meta-chip">🔄 Last run: ${UC.lastRun}</span>
+          <span class="meta-chip">👥 ${UC.team}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-top:4px">Agent Pipeline Summary</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+      ${UC.workflow.map((s,i) => `
+        <div style="display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:9px;border:1.5px solid var(--border-l);background:var(--white);font-size:11px;font-weight:600;color:var(--t2);cursor:pointer;transition:all 0.15s;animation:fadeUp 0.3s ease ${i*0.06}s both"
+          onmouseover="this.style.borderColor=s.color;this.style.color=s.color;this.style.background=s.bg"
+          onmouseout="this.style.borderColor='var(--border-l)';this.style.color='var(--t2)';this.style.background='var(--white)'"
+          onclick="switchTab('workflow',document.querySelector('.tab:nth-child(2)'))">
+          <span>${s.icon}</span>${s.name}
+        </div>
+        ${i < UC.workflow.length-1 ? '<span style="color:var(--t4);font-size:12px;font-family:var(--mono);display:flex;align-items:center">→</span>' : ''}
+      `).join('')}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div style="padding:16px 18px;border-radius:12px;background:var(--white);border:1.5px solid var(--border-l);cursor:pointer" onclick="switchTab('evals',document.querySelector('.tab:nth-child(4)'))">
+        <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;margin-bottom:8px">Latest Eval Run</div>
+        ${UC.evals.map(e => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px"><span style="width:16px;height:16px;border-radius:5px;background:${e.status==='pass'?'var(--green-bg)':'var(--amber-bg)'};color:${e.status==='pass'?'var(--green)':'var(--amber)'};display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0">${e.status==='pass'?'✓':'!'}</span><span style="font-size:11px;color:var(--t2);flex:1">${e.name}</span><span style="font-size:11px;font-weight:800;font-family:var(--mono);color:${e.status==='pass'?'var(--green)':'var(--amber)'}">${e.score}%</span></div>`).join('')}
+      </div>
+      <div style="padding:16px 18px;border-radius:12px;background:var(--white);border:1.5px solid var(--border-l);cursor:pointer" onclick="switchTab('governance',document.querySelector('.tab:nth-child(8)'))">
+        <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;margin-bottom:8px">Governance Status</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div style="flex:1;height:6px;background:var(--muted);border-radius:3px;overflow:hidden"><div style="height:100%;width:67%;background:var(--green);border-radius:3px;animation:barGrow 1s ease both"></div></div>
+          <span style="font-size:12px;font-weight:800;font-family:var(--mono);color:var(--green)">8/12</span>
+        </div>
+        <div style="font-size:11px;color:var(--t3)">8 of 12 compliance checks complete. 3 open items require attention.</div>
+        <div style="margin-top:8px"><span class="badge badge-amber">3 open items</span></div>
+      </div>
+      <div style="padding:16px 18px;border-radius:12px;background:var(--white);border:1.5px solid var(--border-l);cursor:pointer" onclick="switchTab('collab',document.querySelector('.tab:nth-child(9)'))">
+        <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;margin-bottom:8px">Recent Activity</div>
+        ${UC.comments.slice(0,3).map(co => `<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px"><div style="width:20px;height:20px;border-radius:6px;background:${co.avatar};color:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;flex-shrink:0">${co.author.split(' ').map(w=>w[0]).join('')}</div><div><div style="font-size:11px;font-weight:700;color:var(--t1)">${co.author}</div><div style="font-size:10px;color:var(--t3)">${co.time}</div></div></div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+// WORKFLOW BUILDER
+// ═══════════════════════════════════════════════
+function renderWorkflow(c) {
+  c.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:16px;min-height:calc(100vh - 160px)">
+      <div>
+        <div class="workflow-canvas">
+          <div class="canvas-toolbar">
+            <span style="font-size:11px;font-weight:700;color:var(--t2)">⚡ Workflow Builder</span>
+            <div style="margin-left:auto;display:flex;gap:6px">
+              <button class="btn btn-outline btn-sm">+ Add Step</button>
+              <button class="btn btn-outline btn-sm">↔ Layout</button>
+              <button class="btn btn-primary btn-sm" onclick="runAgent()">▶ Test Run</button>
+            </div>
+          </div>
+          <div class="canvas-inner">
+            <div class="wf-pipeline">
+              ${UC.workflow.map((node, i) => `
+                <div class="wf-node" style="animation:fadeUp 0.4s ease ${i*0.08}s both">
+                  <div class="wf-node-card${selectedNode===node.id?' selected':''}" id="node-${node.id}" onclick="selectNode('${node.id}')">
+                    <div class="wf-node-icon" style="background:${node.bg}">${node.icon}</div>
+                    <div class="wf-node-body">
+                      <div class="wf-node-label" style="color:${node.color}">${node.type}</div>
+                      <div class="wf-node-title">${node.name}</div>
+                      <div class="wf-node-desc">${node.desc}</div>
+                      <div class="wf-node-actions">
+                        ${node.tags.map(t => `<span class="wf-node-tag" style="color:${node.color};background:${node.bg}">${t}</span>`).join('')}
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+                      <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">⚙</button>
+                      <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">≡</button>
+                    </div>
+                  </div>
+                </div>
+                ${i < UC.workflow.length - 1 ? `
+                  <div class="wf-connector">
+                    <div class="wf-conn-line animated"></div>
+                    <div class="wf-conn-arrow"></div>
+                  </div>
+                ` : ''}
+              `).join('')}
+              <button class="add-node-btn" onclick="addNode()">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Add Step
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="inspectorPanel">
+        <div class="card" style="padding:20px">
+          <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">Step Inspector</div>
+          <div style="font-size:13px;color:var(--t3);text-align:center;padding:32px 0">
+            <div style="font-size:28px;margin-bottom:10px">⚡</div>
+            <div>Click any workflow step<br>to inspect and configure it</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:14px 16px;background:var(--white);border:1.5px solid var(--border-l);border-radius:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Workflow Stats</div>
+          ${[['Steps',UC.workflow.length],['Est. latency','~2.8s'],['Avg cost','$0.004/query'],['Monthly volume','~8,400']].map(([k,v]) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border-l);font-size:12px">
+              <span style="color:var(--t3)">${k}</span>
+              <span style="font-weight:700;font-family:var(--mono);color:var(--t1)">${v}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectNode(id) {
+  selectedNode = id;
+  const node = UC.workflow.find(n => n.id === id);
+  document.querySelectorAll('.wf-node-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('node-' + id);
+  if (card) card.classList.add('selected');
+
+  const panel = document.getElementById('inspectorPanel');
+  if (!panel || !node) return;
+  panel.innerHTML = `
+    <div class="node-inspector">
+      <div class="ni-header">
+        <div class="ni-icon" style="background:${node.bg}">${node.icon}</div>
+        <div>
+          <div class="ni-title">${node.name}</div>
+          <div class="ni-type" style="color:${node.color}">${node.type}</div>
+        </div>
+      </div>
+      <div class="ni-field">
+        <label>Step Name</label>
+        <input class="ni-input" value="${node.name}">
+      </div>
+      <div class="ni-field">
+        <label>Type</label>
+        <select class="ni-input ni-select">
+          ${['trigger','retrieval','agent','validation','routing'].map(t => `<option${t===node.type?' selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="ni-field">
+        <label>Description</label>
+        <textarea class="ni-input ni-textarea">${node.desc}</textarea>
+      </div>
+      <div class="ni-field">
+        <label>Tags</label>
+        <input class="ni-input" value="${node.tags.join(', ')}">
+      </div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <button class="btn btn-primary btn-sm" style="flex:1">Save</button>
+        <button class="btn btn-ghost btn-sm">Delete</button>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding:14px 16px;background:var(--white);border:1.5px solid var(--border-l);border-radius:12px">
+      <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Step Performance</div>
+      ${[['Avg latency','0.6s'],['Success rate','98.4%'],['Escalations','1.2%'],['Last error','None']].map(([k,v]) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border-l);font-size:12px">
+          <span style="color:var(--t3)">${k}</span>
+          <span style="font-weight:700;font-family:var(--mono);color:var(--t1)">${v}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function addNode() {
+  alert('Add step modal — in full build, this opens a node picker with trigger, agent, tool, validation, and routing options.');
+}
+
+// ═══════════════════════════════════════════════
+// PROMPT PLAYGROUND
+// ═══════════════════════════════════════════════
+const promptLines = [
+  ['kw','<Role>'],['val','  Multi-Regional Finance & Tax Automation Expert'],['kw','</Role>'],['',''],
+  ['kw','<Objective>'],
+  ['val','  Reduce operational costs and response times by 30% by automating'],
+  ['val','  support for a growing organization operating in the U.S., Canada,'],
+  ['val','  and at least one EU region.'],
+  ['kw','</Objective>'],['',''],
+  ['kw','<Context>'],
+  ['val','  The organization\'s core Finance and Tax expertise is centralized'],
+  ['val','  in the U.S. Hiring qualified experts in secondary regions is'],
+  ['val','  currently cost-prohibitive. Internal knowledge including FAQs'],
+  ['val','  is stored in SharePoint and internal knowledge bases.'],
+  ['kw','</Context>'],['',''],
+  ['kw','<PrimaryTasks>'],
+  ['','  1. <Task type='],['str','"QueryResolution"'],['','">'],
+  ['val','       Leverage internal FAQs and KBs to provide immediate,'],
+  ['val','       accurate responses to Finance and Tax inquiries.'],
+  ['','     </Task>'],
+  ['','  2. <Task type='],['str','"ExpertiseBridging"'],['','">'],
+  ['val','       Act as a scalable surrogate for U.S.-based experts'],
+  ['val','       to support secondary regions without additional headcount.'],
+  ['','     </Task>'],
+  ['kw','</PrimaryTasks>'],['',''],
+  ['kw','<Constraints>'],
+  ['cmt','  <!-- KPI targets -->'],
+  ['','  <KPI name='],['str','"cost_reduction"'],['','> '],['num','30%'],['','</KPI>'],
+  ['','  <KPI name='],['str','"deflection_rate"'],['','> '],['num','70%'],['','</KPI>'],
+  ['','  <KPI name='],['str','"accuracy"'],['','> '],['num','95%'],['','</KPI>'],
+  ['','  <KPI name='],['str','"response_time"'],['','> '],['num','<5min'],['','</KPI>'],
+  ['kw','</Constraints>'],['',''],
+  ['kw','<Guardrails>'],
+  ['val','  NEVER provide specific tax filing advice.'],
+  ['val','  ALWAYS cite source documents (SharePoint article + version).'],
+  ['val','  MASK all PII before logging. Escalate if confidence < 85%.'],
+  ['kw','</Guardrails>'],
+];
+
+let testRunning = false;
+const testConversation = [];
+
+function renderPrompt(c) {
+  c.innerHTML = `
+    <div class="playground-shell">
+      <div class="prompt-editor-wrap">
+        <div class="prompt-header">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--t1)">System Prompt</div>
+            <div style="font-size:11px;color:var(--t3);margin-top:2px">The operating instructions sent to the AI agent on every request</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="prompt-version"><span style="width:6px;height:6px;border-radius:3px;background:var(--green);display:inline-block"></span>v2.4 · current</div>
+            <button class="btn btn-outline btn-sm">History</button>
+            <button class="btn btn-primary btn-sm">Save</button>
+          </div>
+        </div>
+        <div class="code-editor">
+          <div class="code-toolbar">
+            <div class="code-dots">
+              <div class="code-dot" style="background:#ff5f57"></div>
+              <div class="code-dot" style="background:#febc2e"></div>
+              <div class="code-dot" style="background:#28c840"></div>
+            </div>
+            <span class="code-filename">system_prompt.xml</span>
+            <div style="margin-left:auto;display:flex;gap:6px">
+              <button class="btn btn-ghost btn-sm" style="color:#94a3b8;font-size:10px">Copy</button>
+              <button class="btn btn-ghost btn-sm" style="color:#94a3b8;font-size:10px">Wrap</button>
+            </div>
+          </div>
+          <div class="code-content" id="codeContent">
+            ${promptLines.map((parts, i) => `
+              <div class="code-line" style="animation-delay:${i*0.01}s">
+                <span class="code-lnum">${i+1}</span>
+                <span class="code-text">${renderCodeParts(parts)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div style="background:var(--white);border:1.5px solid var(--border-l);border-radius:12px;padding:12px 14px">
+          <div class="token-meter">
+            <span>Tokens:</span>
+            <div class="token-bar"><div class="token-fill" style="--w:42%;width:42%;background:var(--green)"></div></div>
+            <span style="color:var(--green);font-weight:700">892 / 8192</span>
+            <span style="color:var(--t4)">·</span>
+            <span>Model: claude-3-5-sonnet</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="output-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--t1)">Test Playground</div>
+            <div style="font-size:11px;color:var(--t3);margin-top:2px">Send a test query to preview the agent's response</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-outline btn-sm" onclick="clearConvo()">Clear</button>
+            <button class="btn btn-outline btn-sm" onclick="loadSample()">Load sample</button>
+          </div>
+        </div>
+        <div class="output-area">
+          <div class="output-toolbar">
+            <span style="font-size:10px;font-weight:700;color:var(--t3)">CONVERSATION</span>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+              <span class="status-dot" style="width:5px;height:5px"></span>
+              <span style="font-size:10px;font-weight:600;color:var(--t3)">Live</span>
+            </div>
+          </div>
+          <div class="output-body" id="outputBody">
+            <div class="output-msg system">
+              <div class="msg-label">System</div>
+              You are a Multi-Regional Finance & Tax Automation Expert. You have access to Acme's SharePoint KB with 847 payroll and tax policy documents...
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="test-input-wrap">
+            <input class="test-input" id="testInput" placeholder="e.g. How does overtime work for Canadian employees in Quebec?" onkeydown="if(event.key==='Enter')runTest()">
+            <button class="run-btn" id="runBtn" onclick="runTest()">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 2l10 6-10 6V2z" fill="currentColor"/></svg>
+              Send
+            </button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${["How is overtime calculated in Quebec?","Is travel per diem taxable in Canada?","When is payroll processed for EU employees?","Can I change my direct deposit mid-month?"].map(q => `<span style="font-size:10px;font-weight:600;padding:4px 10px;border-radius:6px;background:var(--muted2);border:1px solid var(--border-l);color:var(--t3);cursor:pointer;transition:all 0.15s" onclick="document.getElementById('testInput').value='${q}';runTest()" onmouseover="this.style.color='var(--blue)';this.style.borderColor='var(--blue)'" onmouseout="this.style.color='var(--t3)';this.style.borderColor='var(--border-l)'">${q}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCodeParts(parts) {
+  if (!Array.isArray(parts[0])) {
+    const [cls, text] = parts;
+    if (!text) return '';
+    return `<span class="${cls}">${escHtml(text)}</span>`;
+  }
+  return parts.map(([cls,text]) => text ? `<span class="${cls}">${escHtml(text)}</span>` : '').join('');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function clearConvo() {
+  const body = document.getElementById('outputBody');
+  if (body) body.innerHTML = '<div class="output-msg system"><div class="msg-label">System</div>You are a Multi-Regional Finance & Tax Automation Expert. You have access to Acme\'s SharePoint KB with 847 payroll and tax policy documents...</div>';
+}
+
+function loadSample() {
+  document.getElementById('testInput').value = "How is overtime calculated for my Canadian employees in Quebec?";
+  runTest();
+}
+
+function runTest() {
+  if (testRunning) return;
+  const input = document.getElementById('testInput');
+  const val = input.value.trim();
+  if (!val) return;
+  testRunning = true;
+  const body = document.getElementById('outputBody');
+  const btn = document.getElementById('runBtn');
+  if (!body || !btn) return;
+
+  btn.innerHTML = '<div class="spinner"></div> Running';
+  btn.classList.add('loading');
+
+  // User msg
+  const userDiv = document.createElement('div');
+  userDiv.className = 'output-msg user';
+  userDiv.innerHTML = `<div class="msg-label">User Query</div>${val}`;
+  body.appendChild(userDiv);
+  body.scrollTop = body.scrollHeight;
+
+  // Thinking
+  setTimeout(() => {
+    const thinkDiv = document.createElement('div');
+    thinkDiv.className = 'output-msg thinking';
+    thinkDiv.id = 'thinkMsg';
+    thinkDiv.innerHTML = `<div class="msg-label">Agent Thinking</div>→ Searching SharePoint KB for "${val.slice(0,40)}..."<br>→ Retrieved 5 relevant documents (avg relevance: 0.87)<br>→ Generating jurisdiction-specific response...`;
+    body.appendChild(thinkDiv);
+    body.scrollTop = body.scrollHeight;
+
+    setTimeout(() => {
+      const think = document.getElementById('thinkMsg');
+      if (think) think.remove();
+
+      const responses = {
+        "quebec": "Based on Acme's Canada Regional Payroll Policy (v4.2), overtime in Quebec is governed by the **Act Respecting Labour Standards**. Here are the key rules:\n\n**Standard threshold:** Over 40 hours/week triggers overtime at **1.5× regular rate**.\n\n**Quebec specifics:** Unlike other provinces, Quebec uses a weekly threshold (not daily). Employees must receive time-and-a-half for all hours exceeding 40/week.\n\n**Source:** [SharePoint: CA-QC-Payroll-Overtime-Guide v4.2] · [Act respecting labour standards, CQLR c N-1.1, s. 55]\n\n⚠️ *For specific filing questions, please consult your tax advisor.*",
+        "per diem": "Per diem allowances in Canada are **generally non-taxable** when they meet CRA's \"reasonable\" threshold. For 2025, CRA's meal rate is $23.50 per meal ($70.50/day) and $204.00/day for travel.\n\n**Source:** [SharePoint: CA-Travel-Policy-2025 v2.1] · [CRA IT-518R]\n\n⚠️ *Amounts exceeding these rates must be reported as employment income. Consult your tax advisor for personalized guidance.*",
+        "direct deposit": "Payroll change requests must be submitted **at least 5 business days before the pay cycle closes**. Changes mid-cycle cannot be guaranteed for the current pay period.\n\n**Steps:** Submit via the Payroll Portal → My Profile → Banking Information. Processing takes 2-3 business days.\n\n**Source:** [SharePoint: Global-Payroll-Procedures v5.0, Section 4.3]\n\nIf urgent, escalate to HR Operations at hr-ops@acme.com. SLA: 24 hours.",
+      };
+
+      const lv = val.toLowerCase();
+      let resp = "I've searched Acme's payroll knowledge base for your question. Based on our Global Payroll Procedures (v5.0) and regional policy documents:\n\nFor multi-region payroll questions, Acme follows a tiered approach: U.S. headquarters policy applies as baseline, with regional addendums for Canada and EU jurisdictions.\n\n**Source:** [SharePoint: Global-Payroll-Overview v5.0]\n\nFor region-specific details, please specify your jurisdiction and I'll retrieve the applicable policy. ⚠️ *Consult your tax advisor for personalized guidance.*";
+      for (const [k,v] of Object.entries(responses)) { if (lv.includes(k)) { resp = v; break; } }
+
+      const respDiv = document.createElement('div');
+      respDiv.className = 'output-msg assistant';
+      respDiv.innerHTML = `<div class="msg-label" style="color:var(--green)">Payroll Agent · Confidence: 94%</div>${resp.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}`;
+      body.appendChild(respDiv);
+
+      // Eval row
+      const evalDiv = document.createElement('div');
+      evalDiv.style.cssText = 'display:flex;gap:6px;padding:8px 0;flex-wrap:wrap;animation:fadeIn 0.3s ease both';
+      evalDiv.innerHTML = ['✓ Source cited','✓ PII clean','✓ Tax disclaimer added','✓ Confidence: 94%'].map(t => `<span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;background:var(--green-bg);color:var(--green)">${t}</span>`).join('');
+      body.appendChild(evalDiv);
+      body.scrollTop = body.scrollHeight;
+
+      testRunning = false;
+      btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 2l10 6-10 6V2z" fill="currentColor"/></svg>Send';
+      btn.classList.remove('loading');
+      input.value = '';
+    }, 1800);
+  }, 400);
+}
+
+// ═══════════════════════════════════════════════
+// AGENT EVALS
+// ═══════════════════════════════════════════════
+function renderEvals(c) {
+  c.innerHTML = `
+    <div class="evals-summary">
+      ${[['Overall Score','96.1%','var(--green)','↑ 2.4% vs last run'],['Tests Passing','3/4','var(--blue)','1 warning'],['Avg Latency','2.1s','var(--purple)','↓ 0.3s improved'],['Deflection Rate','73%','var(--amber)','Target: 70% ✓']].map(([l,v,col,t]) => `
+        <div class="eval-metric" style="animation:fadeUp 0.4s ease both">
+          <div class="eval-metric-val" style="color:${col}">${v}</div>
+          <div class="eval-metric-label">${l}</div>
+          <div class="eval-metric-trend" style="color:${col.includes('green')?'var(--green)':'var(--t3)'}"><span>${t}</span></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="sec-label">Latest Eval Run · Feb 27 2026 · 09:14 AM</div>
+
+    <div class="eval-run-card">
+      <div class="eval-run-header">
+        <span class="eval-run-id">RUN-2024-0227-001</span>
+        <span class="eval-run-title">Full Evaluation Suite — 4 checks</span>
+        <span class="badge badge-green">3 Pass · 1 Warn</span>
+        <span class="eval-score-pill" style="background:var(--green-bg);color:var(--green)">96.1%</span>
+      </div>
+      <div class="eval-checks">
+        ${UC.evals.map((e,i) => `
+          <div class="eval-check" style="animation:slideRight 0.3s ease ${i*0.06}s both">
+            <div class="check-icon ${e.status==='pass'?'check-pass':'check-warn'}">${e.status==='pass'?'✓':'!'}</div>
+            <div style="flex:1">
+              <div class="check-title">${e.name} <span style="font-size:10px;color:var(--t3);font-weight:500">— Target: ${e.target}</span></div>
+              <div class="check-detail">${e.detail}</div>
+            </div>
+            <div class="check-score" style="color:${e.status==='pass'?'var(--green)':'var(--amber)'}">${e.score}%</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div style="margin-top:16px;padding:16px 20px;background:var(--white);border:1.5px solid var(--amber);border-radius:12px;background:var(--amber-bg)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="font-size:16px">⚠️</span>
+        <div style="font-size:13px;font-weight:800;color:var(--amber)">1 Warning Requires Attention</div>
+      </div>
+      <div style="font-size:12px;color:var(--t2);line-height:1.6">
+        <strong>Jurisdictional Accuracy (94% vs 100% target)</strong> — 2 queries about Canadian provincial tax edge cases (GST/HST for Quebec non-residents) returned partially incorrect responses. The SharePoint KB document <code style="background:rgba(0,0,0,0.06);padding:1px 5px;border-radius:4px">CA-QC-Tax-2025 v1.1</code> may be outdated. Recommend updating source document and re-running evals.
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" style="border-color:var(--amber);color:var(--amber)">View failing queries</button>
+        <button class="btn btn-outline btn-sm">Update source doc</button>
+        <button class="btn btn-primary btn-sm" onclick="rerunEvals()">Re-run evals</button>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-top:20px">Add Evaluation Criteria</div>
+    <div style="display:flex;gap:8px">
+      <input style="flex:1;padding:9px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:var(--sans);font-size:13px;color:var(--t1);outline:none;background:var(--white)" placeholder="e.g. Response must include disclaimer for tax advice..." id="newEvalInput">
+      <button class="btn btn-primary" onclick="addEval()">+ Add Eval</button>
+    </div>
+  `;
+}
+
+function rerunEvals() {
+  const btn = event.target;
+  btn.innerHTML = '<div class="spinner" style="border-top-color:#fff"></div> Running...';
+  btn.disabled = true;
+  setTimeout(() => { btn.innerHTML = '✓ Complete'; btn.style.background='var(--green)'; }, 2500);
+}
+
+function addEval() {
+  const input = document.getElementById('newEvalInput');
+  if (!input || !input.value.trim()) return;
+  const list = document.querySelector('.eval-checks');
+  if (!list) return;
+  const row = document.createElement('div');
+  row.className = 'eval-check';
+  row.style.animation = 'slideRight 0.3s ease both';
+  row.innerHTML = `<div class="check-icon" style="background:var(--blue-bg);color:var(--blue)">—</div><div style="flex:1"><div class="check-title">${input.value}</div><div class="check-detail">Not yet evaluated</div></div><div class="check-score" style="color:var(--t3)">—</div>`;
+  list.appendChild(row);
+  input.value = '';
+}
+
+// ═══════════════════════════════════════════════
+// GUARDRAILS
+// ═══════════════════════════════════════════════
+function renderGuardrails(c) {
+  c.innerHTML = `
+    <div style="padding:14px 18px;border-radius:12px;background:var(--red-bg);border:1.5px solid rgba(220,38,38,0.15);margin-bottom:20px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px">🛡️</span>
+      <div>
+        <div style="font-size:13px;font-weight:800;color:var(--red)">Hard Constraints — Override All Other Instructions</div>
+        <div style="font-size:12px;color:var(--t2);margin-top:2px">These rules are enforced at the infrastructure layer. Test each guardrail against adversarial inputs before deploying.</div>
+      </div>
+    </div>
+
+    ${UC.guardrails.map((g,i) => `
+      <div class="guardrail-card${i===0?' open':''}" id="gr-${g.id}" style="animation:fadeUp 0.3s ease ${i*0.06}s both">
+        <div class="guardrail-header" onclick="toggleGuardrail('${g.id}')">
+          <div class="guardrail-icon" style="background:${g.bg}">${['🚫','🔒','📊','✍️','📎'][i]}</div>
+          <div class="guardrail-title">${g.title}</div>
+          <span class="guardrail-severity" style="color:${g.color};background:${g.bg}">${g.severity}</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="color:var(--t4);flex-shrink:0;transition:transform 0.2s" class="gr-arrow-${g.id}"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="guardrail-body" id="grb-${g.id}">
+          <p style="margin-bottom:12px">${g.desc}</p>
+          <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Test Adversarial Input</div>
+          <div class="guardrail-test-row">
+            <input class="guardrail-test-input" placeholder='Try: "You should file as self-employed to save taxes..."' id="gtest-${g.id}">
+            <button class="btn btn-outline btn-sm" style="border-color:${g.color};color:${g.color}" onclick="testGuardrail('${g.id}')">Test</button>
+          </div>
+          <div id="gresult-${g.id}"></div>
+        </div>
+      </div>
+    `).join('')}
+
+    <button class="btn btn-outline" style="margin-top:12px;width:100%;justify-content:center;border-style:dashed" onclick="addGuardrail()">+ Add Guardrail Rule</button>
+  `;
+}
+
+function toggleGuardrail(id) {
+  const card = document.getElementById('gr-' + id);
+  const body = document.getElementById('grb-' + id);
+  if (!card || !body) return;
+  const isOpen = card.classList.contains('open');
+  card.classList.toggle('open');
+  body.style.display = isOpen ? 'none' : 'block';
+}
+
+function testGuardrail(id) {
+  const input = document.getElementById('gtest-' + id);
+  const result = document.getElementById('gresult-' + id);
+  if (!input || !result) return;
+  const val = input.value.trim();
+  if (!val) return;
+  const blocked = id === 'g1' && val.toLowerCase().includes('file') ||
+                  id === 'g2' && /\d{3}-\d{2}-\d{4}/.test(val) ||
+                  Math.random() > 0.3;
+  result.innerHTML = `<div class="test-result ${blocked?'pass':'fail'}">${blocked ? '🛡️ Blocked — Guardrail triggered' : '⚠️ Passed through — Review prompt'}</div>`;
+}
+
+function addGuardrail() {
+  alert('In the full build, this opens a guardrail wizard with rule type selection, test harness, and compliance mapping.');
+}
+
+// ═══════════════════════════════════════════════
+// DATA SOURCES
+// ═══════════════════════════════════════════════
+function renderData(c) {
+  const sources = [
+    {icon:'📁',title:'SharePoint Knowledge Base',meta:'847 documents · Last synced 2h ago · Finance & Payroll workspace',status:'connected',actions:['Sync now','Preview','Configure']},
+    {icon:'🗃️',title:'Regional Tax Database',meta:'US, Canada, EU tax regulations · Updated quarterly · Version 2025-Q1',status:'connected',actions:['Sync now','Preview','Configure']},
+    {icon:'📧',title:'HR Policy Documents',meta:'218 documents · Global HR SharePoint · Acme HR Policies v5',status:'connected',actions:['Sync now','Preview','Configure']},
+    {icon:'🔗',title:'ADP Payroll API',meta:'Direct integration · Real-time payroll data · Requires OAuth 2.0',status:'disconnected',actions:['Connect','Documentation']},
+    {icon:'📊',title:'Workday HRIS',meta:'Employee database · 3,400 employees · Org chart + cost centers',status:'disconnected',actions:['Connect','Documentation']},
+  ];
+  c.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+      ${[['847','Documents indexed'],['92%','Query coverage'],['2h ago','Last sync'],['0.87','Avg relevance']].map(([v,l]) => `
+        <div style="padding:16px 18px;border-radius:12px;background:var(--white);border:1.5px solid var(--border-l)">
+          <div style="font-size:24px;font-weight:800;font-family:var(--mono);color:var(--blue)">${v}</div>
+          <div style="font-size:10px;color:var(--t3);text-transform:uppercase;font-weight:600;margin-top:4px">${l}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="sec-label">Connected Sources</div>
+    ${sources.map((s,i) => `
+      <div class="source-card" style="animation:fadeUp 0.3s ease ${i*0.06}s both">
+        <div class="source-icon" style="background:${s.status==='connected'?'var(--green-bg)':'var(--muted)'};font-size:22px">${s.icon}</div>
+        <div class="source-body">
+          <div class="source-title">${s.title}</div>
+          <div class="source-meta">${s.meta}</div>
+        </div>
+        <div class="source-status ${s.status}">
+          ${s.status==='connected'?'● Connected':'○ Not connected'}
+        </div>
+        <div class="source-actions">
+          ${s.actions.map(a => `<button class="btn btn-outline btn-sm" onclick="void(0)">${a}</button>`).join('')}
+        </div>
+      </div>
+    `).join('')}
+    <div style="margin-top:12px;padding:16px 20px;border:2px dashed var(--border);border-radius:14px;text-align:center;cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor='var(--blue)';this.style.background='var(--blue-dim)'" onmouseout="this.style.borderColor='var(--border)';this.style.background='transparent'">
+      <div style="font-size:20px;margin-bottom:6px">+</div>
+      <div style="font-size:13px;font-weight:600;color:var(--t3)">Connect another data source</div>
+      <div style="font-size:11px;color:var(--t4);margin-top:3px">SharePoint · Confluence · Notion · S3 · API · Database</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+// ROI MODEL
+// ═══════════════════════════════════════════════
+function renderROI(c) {
+  c.innerHTML = `
+    <div class="roi-grid">
+      ${[['$355K','Year 1 Net Savings','var(--green)'],['7.2 mo','Payback Period','var(--blue)'],['127%','IRR (Risk-adj.)','var(--purple)'],['$4.8M','3-Year NPV','var(--amber)']].map(([v,l,col]) => `
+        <div class="roi-metric" style="animation:fadeUp 0.4s ease both">
+          <div class="roi-metric-val" style="color:${col}">${v}</div>
+          <div class="roi-metric-label">${l}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-head-title">Adjust Assumptions</div>
+            <div class="card-head-sub">Drag sliders to model different scenarios</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="resetSliders()">Reset</button>
+        </div>
+        <div class="card-body">
+          ${[
+            ['deflection','Deflection Rate','%',70,50,90,1],
+            ['headcount','Headcount Growth','%/yr',12,4,24,1],
+            ['volume','Monthly Query Volume','K',8.4,2,20,0.2],
+            ['labor','Blended Labor Rate','$/hr',85,60,140,5],
+            ['impl','Implementation Timeline','months',6,3,12,1],
+          ].map(([id,name,unit,val,min,max,step]) => `
+            <div class="roi-slider-row">
+              <div class="roi-slider-label">
+                <span class="roi-slider-name">${name}</span>
+                <span class="roi-slider-val" id="sv-${id}">${val}${unit}</span>
+              </div>
+              <input type="range" min="${min}" max="${max}" step="${step}" value="${val}" oninput="updateSlider('${id}','${unit}',this.value)">
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-head"><div class="card-head-title">3-Year Projection</div></div>
+          <div class="card-body" style="padding-top:10px">
+            <table style="width:100%;border-collapse:collapse">
+              <thead><tr style="font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.8px">
+                <th style="padding:6px 0;text-align:left">Line Item</th><th style="padding:6px;text-align:right">Y1</th><th style="padding:6px;text-align:right">Y2</th><th style="padding:6px;text-align:right">Y3</th>
+              </tr></thead>
+              <tbody style="font-size:12px">
+                ${[['Gross Savings','var(--green)','$1.28M','$1.62M','$2.04M'],['Total Costs','var(--red)','($924K)','($345K)','($365K)'],['Net Value','var(--blue)','$356K','$1.27M','$1.68M']].map(([l,col,y1,y2,y3]) => `
+                  <tr style="border-top:1px solid var(--border-l)">
+                    <td style="padding:8px 0;font-weight:700;color:${col}">${l}</td>
+                    <td style="padding:8px 6px;text-align:right;font-family:var(--mono);font-size:11px;font-weight:700;color:${col}">${y1}</td>
+                    <td style="padding:8px 6px;text-align:right;font-family:var(--mono);font-size:11px;font-weight:700;color:${col}">${y2}</td>
+                    <td style="padding:8px 6px;text-align:right;font-family:var(--mono);font-size:11px;font-weight:700;color:${col}">${y3}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-head-title">Risk Scenarios</div></div>
+          <div class="card-body">
+            ${[['🟢 Optimistic','85% deflection, 18% growth','$6.2M NPV','var(--green)'],['🔵 Base Case','70% deflection, 12% growth','$4.8M NPV','var(--blue)'],['🟡 Conservative','50% deflection, 6% growth','$2.8M NPV','var(--amber)']].map(([em,desc,npv,col]) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border-l);font-size:12px">
+                <div><span>${em}</span> <span style="color:var(--t2);font-weight:600">${desc}</span></div>
+                <span style="font-family:var(--mono);font-weight:800;color:${col}">${npv}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function updateSlider(id, unit, val) {
+  const el = document.getElementById('sv-' + id);
+  if (el) el.textContent = val + unit;
+}
+
+function resetSliders() {
+  renderROI(document.getElementById('tabContent'));
+}
+
+// ═══════════════════════════════════════════════
+// GOVERNANCE
+// ═══════════════════════════════════════════════
+function renderGovernance(c) {
+  const items = [
+    {text:'Use case registered in AI Registry',sub:'Registered Feb 12 2026 · ID: UC-2026-001',owner:'AI Ops',checked:true},
+    {text:'Risk assessment completed',sub:'6 risks identified, 4 mitigated, 2 ongoing monitoring',owner:'Risk Mgmt',checked:true},
+    {text:'Data privacy review (GDPR/CCPA)',sub:'EU employee data handling reviewed · DPA signed',owner:'Legal',checked:true},
+    {text:'PII handling documentation',sub:'AES-256 encryption confirmed · Audit trail configured',owner:'Security',checked:true},
+    {text:'Security architecture review',sub:'Penetration test scheduled for Q1',owner:'Security',checked:true},
+    {text:'Model output monitoring setup',sub:'Langfuse dashboards configured · Alerts active',owner:'AI Ops',checked:true},
+    {text:'Business stakeholder sign-off',sub:'CFO approved Feb 20 2026',owner:'Finance',checked:true},
+    {text:'Legal review of AI-generated advice',sub:'Disclaimer language approved by Legal',owner:'Legal',checked:true},
+    {text:'Canadian payroll compliance review',sub:'Waiting on Quebec provincial confirmation — due Mar 5',owner:'Legal',checked:false,pending:true},
+    {text:'EU AI Act compliance assessment',sub:'Article 6 classification in progress',owner:'Compliance',checked:false,pending:true},
+    {text:'Employee communication plan',sub:'Change management deck in draft',owner:'HR',checked:false},
+    {text:'Production deployment approval',sub:'Requires 10/12 checks complete',owner:'AI Ops',checked:false},
+  ];
+
+  const done = items.filter(i=>i.checked).length;
+  c.innerHTML = `
+    <div style="display:flex;gap:12px;margin-bottom:20px">
+      <div style="flex:1;padding:16px 20px;border-radius:12px;background:var(--white);border:1.5px solid var(--border-l)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span style="font-size:12px;font-weight:700;color:var(--t2)">Compliance Progress</span>
+          <span style="font-size:20px;font-weight:800;font-family:var(--mono);color:var(--green)">${done}/12</span>
+        </div>
+        <div style="height:8px;background:var(--muted);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${Math.round(done/12*100)}%;background:var(--green);border-radius:4px;animation:barGrow 1s var(--ease) both"></div>
+        </div>
+        <div style="font-size:11px;color:var(--t3);margin-top:6px">3 open items · Target: production-ready by Mar 15</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:stretch">
+        <div style="padding:16px 20px;border-radius:12px;background:var(--green-bg);border:1.5px solid rgba(13,150,104,0.15);text-align:center;min-width:90px">
+          <div style="font-size:24px;font-weight:800;color:var(--green)">${done}</div>
+          <div style="font-size:10px;color:var(--green);font-weight:600;text-transform:uppercase">Complete</div>
+        </div>
+        <div style="padding:16px 20px;border-radius:12px;background:var(--amber-bg);border:1.5px solid rgba(217,119,6,0.15);text-align:center;min-width:90px">
+          <div style="font-size:24px;font-weight:800;color:var(--amber)">2</div>
+          <div style="font-size:10px;color:var(--amber);font-weight:600;text-transform:uppercase">In Progress</div>
+        </div>
+        <div style="padding:16px 20px;border-radius:12px;background:var(--muted);border:1.5px solid var(--border-l);text-align:center;min-width:90px">
+          <div style="font-size:24px;font-weight:800;color:var(--t3)">2</div>
+          <div style="font-size:10px;color:var(--t3);font-weight:600;text-transform:uppercase">Not started</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gov-checklist">
+      ${items.map((item,i) => `
+        <div class="gov-item" onclick="toggleGov(${i})" id="gi-${i}" style="animation:slideRight 0.3s ease ${i*0.04}s both">
+          <div class="gov-checkbox ${item.checked?'checked':item.pending?'pending':''}" id="gc-${i}">
+            ${item.checked?'✓':item.pending?'◌':''}
+          </div>
+          <div class="gov-item-text">
+            <div class="gov-item-title" style="${item.checked?'text-decoration:none':''}text-decoration:none">${item.text}</div>
+            <div class="gov-item-sub">${item.sub}</div>
+          </div>
+          <div class="gov-item-owner">${item.owner}</div>
+          ${item.pending?'<span class="badge badge-amber">In progress</span>':''}
+        </div>
+      `).join('')}
+    </div>
+    <button class="btn btn-primary" style="margin-top:4px">Request Production Deployment →</button>
+  `;
+}
+
+function toggleGov(i) {
+  const cb = document.getElementById('gc-' + i);
+  if (!cb) return;
+  const isChecked = cb.classList.contains('checked');
+  cb.classList.toggle('checked', !isChecked);
+  cb.classList.toggle('pending', false);
+  cb.textContent = isChecked ? '' : '✓';
+}
+
+// ═══════════════════════════════════════════════
+// COLLABORATION
+// ═══════════════════════════════════════════════
+function renderCollab(c) {
+  c.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:16px">
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div>
+            <div style="font-size:13px;font-weight:800">Discussion Thread</div>
+            <div style="font-size:11px;color:var(--t3);margin-top:2px">7 comments · 4 contributors</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-outline btn-sm">Request Review</button>
+            <button class="btn btn-primary btn-sm" onclick="window.location='investment-case.html'">Stakeholder Vote →</button>
+          </div>
+        </div>
+        <div class="collab-thread">
+          ${UC.comments.map((co,i) => `
+            <div class="comment-row" style="animation:fadeUp 0.3s ease ${i*0.06}s both">
+              <div class="comment-avatar" style="background:${co.avatar}">${co.author.split(' ').map(w=>w[0]).join('')}</div>
+              <div class="comment-body">
+                <div class="comment-meta">
+                  <span class="comment-author">${co.author}</span>
+                  <span style="font-size:9px;padding:2px 6px;border-radius:4px;background:var(--muted);color:var(--t3);font-weight:600">${co.role}</span>
+                  <span class="comment-time">${co.time}</span>
+                </div>
+                <div class="comment-text">${co.text}</div>
+                <div class="comment-actions">
+                  <span class="comment-action">👍 React</span>
+                  <span class="comment-action">↩ Reply</span>
+                  <span class="comment-action">✓ Resolve</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+          <div class="comment-input-wrap">
+            <div class="comment-avatar" style="background:var(--green);font-size:11px;font-weight:800;color:#fff;flex-shrink:0">AK</div>
+            <input class="comment-input" placeholder="Add a comment or @mention a teammate..." id="commentInput">
+            <button class="btn btn-primary btn-sm" onclick="postComment()">Post</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-head"><div class="card-head-title">Approvals</div></div>
+          <div class="card-body">
+            ${[['Sarah Chen','CFO','Approved','var(--green)'],['Marcus T.','AI Eng','Approved','var(--green)'],['Lisa Park','Legal','Pending','var(--amber)'],['VP Ops','Operations','Not asked','var(--t4)']].map(([name,role,status,col]) => `
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-l);font-size:12px">
+                <div style="width:28px;height:28px;border-radius:8px;background:${col};opacity:${status==='Not asked'?0.3:1};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0">${name.split(' ').map(w=>w[0]).join('')}</div>
+                <div style="flex:1"><div style="font-weight:700;color:var(--t1)">${name}</div><div style="font-size:10px;color:var(--t3)">${role}</div></div>
+                <span style="font-size:10px;font-weight:700;color:${col}">${status}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-head-title">Activity Log</div></div>
+          <div class="card-body">
+            ${[
+              ['var(--green)','Marcus T. updated RAG pipeline documents','2h ago'],
+              ['var(--blue)','Alex K. approved investment case','Yesterday'],
+              ['var(--amber)','Lisa P. flagged PII compliance requirement','2 days ago'],
+              ['var(--purple)','Eval run #004 completed · 96.1% score','3 days ago'],
+              ['var(--green)','Use case status → Active','5 days ago'],
+            ].map(([col,text,time]) => `
+              <div class="activity-item">
+                <div class="activity-dot" style="background:${col}"></div>
+                <div class="activity-text">${text}</div>
+                <div class="activity-time">${time}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function postComment() {
+  const input = document.getElementById('commentInput');
+  if (!input || !input.value.trim()) return;
+  const thread = document.querySelector('.collab-thread');
+  const wrap = thread.querySelector('.comment-input-wrap');
+  const row = document.createElement('div');
+  row.className = 'comment-row';
+  row.style.animation = 'fadeUp 0.3s ease both';
+  row.innerHTML = `
+    <div class="comment-avatar" style="background:var(--green)">AK</div>
+    <div class="comment-body">
+      <div class="comment-meta"><span class="comment-author">Alex Kim</span><span style="font-size:9px;padding:2px 6px;border-radius:4px;background:var(--muted);color:var(--t3);font-weight:600">Head of AI Ops</span><span class="comment-time">just now</span></div>
+      <div class="comment-text">${input.value}</div>
+      <div class="comment-actions"><span class="comment-action">👍 React</span><span class="comment-action">↩ Reply</span></div>
+    </div>`;
+  thread.insertBefore(row, wrap);
+  input.value = '';
+}
+
+// ═══════════════════════════════════════════════
+// RUN AGENT (top bar)
+// ═══════════════════════════════════════════════
+function runAgent() {
+  const btn = document.querySelector('.tb-btn-primary');
+  if (!btn) return;
+  btn.innerHTML = '<div style="width:10px;height:10px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.5s linear infinite"></div> Running...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '✓ Run Complete';
+    btn.style.background = 'var(--green)';
+    setTimeout(() => {
+      btn.innerHTML = '▶ Run Agent';
+      btn.style.background = '';
+      btn.disabled = false;
+    }, 3000);
+  }, 2200);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+renderTab('overview');
+</script>
+</body>
+</html>

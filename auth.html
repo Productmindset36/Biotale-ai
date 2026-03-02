@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join Biotale — AI Adoption Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   TOKENS
+══════════════════════════════════════ */
+:root {
+  --ink:    #070C18;
+  --ink2:   #0B1225;
+  --ink3:   #101A30;
+  --panel:  #141F38;
+  --panel2: #1A2540;
+
+  --gold:   #C9A84C;
+  --gold2:  #E4C76A;
+  --gold-d: #8A6B28;
+  --gold-bg:rgba(201,168,76,0.08);
+  --gold-glow:rgba(201,168,76,0.15);
+  --gold-border:rgba(201,168,76,0.22);
+
+  --cyan:   #20CEFE;
+  --blue:   #0143FF;
+  --blue-bg:rgba(1,67,255,0.10);
+
+  --green:  #0D9668;
+  --green-bg:rgba(13,150,104,0.10);
+  --red:    #DC2626;
+  --red-bg: rgba(220,38,38,0.08);
+
+  --w100: rgba(255,255,255,1.00);
+  --w80:  rgba(255,255,255,0.80);
+  --w55:  rgba(255,255,255,0.55);
+  --w35:  rgba(255,255,255,0.35);
+  --w18:  rgba(255,255,255,0.18);
+  --w10:  rgba(255,255,255,0.10);
+  --w06:  rgba(255,255,255,0.06);
+  --w03:  rgba(255,255,255,0.03);
+
+  --sans:  'DM Sans',  system-ui, sans-serif;
+  --serif: 'Playfair Display', Georgia, serif;
+  --mono:  'JetBrains Mono', monospace;
+  --ease:  cubic-bezier(0.16, 1, 0.3, 1);
+  --spring:cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0 }
+html, body { height:100%; font-size:16px }
+body {
+  font-family: var(--sans);
+  background: var(--ink);
+  color: var(--w80);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+@media (max-width: 860px) { body { overflow:auto } }
+::selection { background: var(--gold-glow); color: var(--gold2) }
+::-webkit-scrollbar { width: 4px }
+::-webkit-scrollbar-thumb { background: var(--w18); border-radius:2px }
+
+/* ══════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════ */
+@keyframes fadeUp    { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn    { from{opacity:0} to{opacity:1} }
+@keyframes slideLeft { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+@keyframes slideRight{ from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+@keyframes pulse     { 0%,100%{opacity:1} 50%{opacity:.3} }
+@keyframes orbit     { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.1)} }
+@keyframes ticker    { 0%{transform:translateY(0)} 100%{transform:translateY(-50%)} }
+@keyframes shimmer   { 0%{background-position:200% center} 100%{background-position:-200% center} }
+@keyframes checkPop  { 0%{transform:scale(0) rotate(-10deg);opacity:0} 60%{transform:scale(1.2) rotate(3deg)} 100%{transform:scale(1) rotate(0);opacity:1} }
+@keyframes borderAnim{ 0%,100%{border-color:var(--gold-border)} 50%{border-color:rgba(201,168,76,0.55)} }
+@keyframes spin      { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes float     { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
+@keyframes countUp   { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ══════════════════════════════════════
+   LAYOUT — FULL SPLIT
+══════════════════════════════════════ */
+.shell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100vh;
+  min-height: 600px;
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; height:auto }
+  .left-panel { display:none }
+}
+
+/* ══════════════════════════════════════
+   LEFT PANEL — living credential
+══════════════════════════════════════ */
+.left-panel {
+  background: var(--ink2);
+  border-right: 1px solid var(--w06);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  padding: 40px 48px;
+}
+
+/* Grid texture */
+.left-panel::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask: radial-gradient(ellipse 90% 90% at 50% 50%, black 20%, transparent 100%);
+  pointer-events:none;
+}
+
+/* Background orbs */
+.orb {
+  position:absolute; border-radius:50%;
+  pointer-events:none; filter:blur(72px);
+}
+.orb-a { width:480px; height:480px; background:radial-gradient(circle,rgba(1,67,255,0.22),transparent 70%); top:-100px; left:-80px; animation:orbit 10s ease-in-out infinite; opacity:.6 }
+.orb-b { width:360px; height:360px; background:radial-gradient(circle,rgba(201,168,76,0.14),transparent 70%); bottom:-60px; right:-60px; animation:orbit 13s ease-in-out infinite reverse; opacity:.8 }
+.orb-c { width:260px; height:260px; background:radial-gradient(circle,rgba(32,206,254,0.10),transparent 70%); top:40%; left:30%; animation:orbit 8s ease-in-out infinite 1.5s }
+
+/* Logo */
+.lp-logo {
+  display: flex; align-items:center; gap: 10px;
+  margin-bottom: auto;
+  position: relative; z-index:2;
+}
+.lp-logo-text { font-size: 17px; font-weight:800; color: var(--w100); letter-spacing:-.3px }
+
+/* Hero quote */
+.lp-hero { position:relative; z-index:2; margin: auto 0; flex:1; display:flex; flex-direction:column; justify-content:center }
+.lp-eyebrow {
+  display:inline-flex; align-items:center; gap:7px;
+  font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:2px;
+  color:var(--gold); margin-bottom:22px;
+}
+.lp-eyebrow-line { width:20px; height:1.5px; background:var(--gold); flex-shrink:0 }
+
+.lp-quote {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.4vw, 36px);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--w100);
+  letter-spacing: -.3px;
+  margin-bottom: 32px;
+}
+.lp-quote em { font-style:italic; color:var(--gold) }
+
+/* Live stats row */
+.lp-stats {
+  display: flex; gap: 0;
+  border: 1px solid var(--w10);
+  border-radius: 14px;
+  background: var(--w03);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.lp-stat {
+  flex:1; padding: 16px 18px; text-align:center;
+  border-right: 1px solid var(--w06);
+}
+.lp-stat:last-child { border-right:none }
+.ls-val {
+  font-family: var(--mono);
+  font-size: 20px; font-weight:700; line-height:1;
+  background: linear-gradient(135deg, var(--gold2), var(--gold));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation: countUp .7s var(--ease) both;
+}
+.ls-lbl { font-size: 9px; color:var(--w35); font-weight:600; margin-top:5px; text-transform:uppercase; letter-spacing:.7px }
+
+/* Testimonial card */
+.lp-testimonial {
+  padding: 20px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--w10);
+  background: rgba(255,255,255,0.025);
+  backdrop-filter: blur(8px);
+  margin-bottom: 28px;
+  animation: fadeUp .7s var(--ease) .4s both;
+}
+.t-stars { color: var(--gold); font-size:11px; letter-spacing:2px; margin-bottom:10px }
+.t-text {
+  font-size: 13px; color: var(--w55); line-height:1.65;
+  font-style:italic; margin-bottom:14px;
+}
+.t-text strong { color:var(--w80); font-style:normal; font-weight:700 }
+.t-author { display:flex; align-items:center; gap:10px }
+.t-av {
+  width:30px; height:30px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:800; color:#fff; flex-shrink:0;
+}
+.t-name { font-size:12px; font-weight:800; color:var(--w80) }
+.t-role { font-size:10px; color:var(--w35); margin-top:1px }
+
+/* Vertical live ticker — right edge */
+.lp-ticker-wrap {
+  position:absolute; right:0; top:0; bottom:0;
+  width:32px;
+  border-left:1px solid var(--w06);
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.lp-ticker-inner {
+  display:flex; flex-direction:column;
+  animation: ticker 22s linear infinite;
+  writing-mode:vertical-rl;
+  white-space:nowrap;
+  gap:0;
+}
+.lp-tick {
+  padding: 18px 8px;
+  font-size:9px; font-weight:700; color:var(--w18);
+  letter-spacing:.5px; text-transform:uppercase;
+  border-bottom:1px solid var(--w06);
+}
+
+/* Proof pills */
+.lp-proof { display:flex; gap:8px; flex-wrap:wrap }
+.proof-pill {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 12px; border-radius:100px;
+  border:1px solid var(--w10); background:var(--w03);
+  font-size:10px; font-weight:700; color:var(--w35);
+  transition:all .2s;
+}
+.proof-pill:hover { border-color:var(--gold-border); color:var(--gold); background:var(--gold-bg) }
+.pill-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0 }
+
+/* ══════════════════════════════════════
+   RIGHT PANEL — the form
+══════════════════════════════════════ */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 64px;
+  position: relative;
+  background: var(--ink);
+  overflow-y: auto;
+}
+
+/* Subtle radial glow center */
+.right-panel::before {
+  content:'';
+  position:absolute; top:40%; left:50%;
+  transform:translate(-50%,-50%);
+  width:500px; height:500px; border-radius:50%;
+  background:radial-gradient(circle,rgba(1,67,255,0.07),transparent 70%);
+  pointer-events:none;
+}
+
+.form-container {
+  width:100%; max-width:400px;
+  position:relative; z-index:2;
+  animation: fadeUp .55s var(--ease) both;
+}
+
+/* Mode toggle */
+.mode-toggle {
+  display:flex; gap:2px;
+  background:var(--w06); border:1px solid var(--w10);
+  border-radius:12px; padding:3px;
+  margin-bottom:36px;
+}
+.mode-btn {
+  flex:1; padding:9px 16px; border-radius:9px; border:none;
+  font-family:var(--sans); font-size:13px; font-weight:600;
+  cursor:pointer; transition:all .22s var(--ease);
+  color:var(--w35); background:transparent;
+}
+.mode-btn.active {
+  background:var(--w10); color:var(--w100); font-weight:700;
+  box-shadow:0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* Form heading */
+.form-title {
+  font-family: var(--serif);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700; line-height:1.15; letter-spacing:-.3px;
+  color:var(--w100); margin-bottom:6px;
+}
+.form-title em { font-style:italic; color:var(--gold) }
+.form-sub { font-size:14px; color:var(--w35); line-height:1.55; margin-bottom:32px }
+
+/* Social auth */
+.social-row { display:flex; gap:10px; margin-bottom:24px }
+.social-btn {
+  flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:11px 16px; border-radius:10px;
+  border:1.5px solid var(--w10); background:var(--w03);
+  font-family:var(--sans); font-size:13px; font-weight:600;
+  color:var(--w55); cursor:pointer; transition:all .18s;
+}
+.social-btn:hover { border-color:var(--w18); color:var(--w80); background:var(--w06); transform:translateY(-1px) }
+.social-btn svg { flex-shrink:0 }
+
+/* Divider */
+.or-divider {
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:24px; font-size:11px; font-weight:700;
+  color:var(--w18); text-transform:uppercase; letter-spacing:1px;
+}
+.or-line { flex:1; height:1px; background:var(--w06) }
+
+/* Field */
+.field { margin-bottom:16px }
+.field-label {
+  display:block; font-size:11px; font-weight:700;
+  color:var(--w35); text-transform:uppercase; letter-spacing:.7px;
+  margin-bottom:7px;
+}
+.field-wrap { position:relative }
+.field-icon {
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  color:var(--w18); pointer-events:none; transition:color .2s;
+}
+.field-input {
+  width:100%; padding:13px 14px 13px 40px;
+  border-radius:11px; border:1.5px solid var(--w10);
+  background:var(--w03);
+  font-family:var(--sans); font-size:14px; color:var(--w100);
+  outline:none; transition:all .2s;
+  -webkit-text-fill-color:var(--w100);
+}
+.field-input::placeholder { color:var(--w18) }
+.field-input:focus {
+  border-color:rgba(201,168,76,0.45);
+  background:rgba(201,168,76,0.04);
+  box-shadow:0 0 0 3px rgba(201,168,76,0.08);
+}
+.field-input:focus ~ .field-icon,
+.field-wrap:focus-within .field-icon { color:var(--gold) }
+.field-input.has-error { border-color:rgba(220,38,38,0.5); background:var(--red-bg) }
+.field-error { font-size:11px; color:#f87171; margin-top:5px; display:none }
+.field-error.show { display:block; animation:fadeIn .2s ease both }
+
+/* Password toggle */
+.pw-toggle {
+  position:absolute; right:14px; top:50%; transform:translateY(-50%);
+  background:none; border:none; cursor:pointer;
+  color:var(--w18); transition:color .15s; padding:4px;
+}
+.pw-toggle:hover { color:var(--w55) }
+
+/* Strength meter */
+.strength-wrap { margin-top:8px; display:none }
+.strength-wrap.show { display:block }
+.strength-bar { height:3px; border-radius:2px; background:var(--w06); overflow:hidden; margin-bottom:4px }
+.strength-fill { height:100%; border-radius:2px; transition:width .3s var(--ease), background .3s }
+.strength-lbl { font-size:10px; font-weight:700; color:var(--w35) }
+
+/* Name row */
+.name-row { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+
+/* Plan badge */
+.plan-badge {
+  display:flex; align-items:center; gap:10px;
+  padding:12px 16px; border-radius:11px;
+  border:1.5px solid var(--gold-border);
+  background:var(--gold-bg);
+  margin-bottom:20px;
+  animation:borderAnim 4s ease-in-out infinite;
+}
+.pb-icon { font-size:18px }
+.pb-info { flex:1 }
+.pb-title { font-size:13px; font-weight:800; color:var(--gold) }
+.pb-sub { font-size:11px; color:var(--gold-d); margin-top:1px }
+.pb-price {
+  font-family:var(--mono); font-size:18px; font-weight:800;
+  color:var(--gold); line-height:1;
+}
+.pb-price span { font-size:10px; font-weight:500; color:var(--gold-d) }
+
+/* Submit button */
+.submit-btn {
+  width:100%; padding:15px;
+  border-radius:11px; border:none;
+  background:var(--gold); color:#07101E;
+  font-family:var(--sans); font-size:15px; font-weight:800;
+  cursor:pointer; transition:all .22s var(--ease);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin-top:8px;
+  box-shadow:0 6px 28px rgba(201,168,76,0.25);
+  position:relative; overflow:hidden;
+}
+.submit-btn::before {
+  content:'';
+  position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+  opacity:0; transition:opacity .2s;
+}
+.submit-btn:hover { background:var(--gold2); transform:translateY(-2px); box-shadow:0 10px 40px rgba(201,168,76,0.35) }
+.submit-btn:hover::before { opacity:1 }
+.submit-btn:active { transform:translateY(0) }
+.submit-btn.loading { pointer-events:none; opacity:.8 }
+.spinner { width:16px; height:16px; border:2px solid rgba(7,16,30,0.3); border-top-color:#07101E; border-radius:50%; animation:spin .6s linear infinite; display:none }
+.submit-btn.loading .btn-text { display:none }
+.submit-btn.loading .spinner { display:block }
+
+/* Terms */
+.terms-text {
+  font-size:11px; color:var(--w18); text-align:center;
+  margin-top:14px; line-height:1.6;
+}
+.terms-text a { color:var(--w35); cursor:pointer; text-decoration:underline; text-underline-offset:2px; transition:color .15s }
+.terms-text a:hover { color:var(--gold) }
+
+/* Switch link */
+.switch-text {
+  font-size:13px; color:var(--w35); text-align:center;
+  margin-top:24px;
+}
+.switch-link {
+  color:var(--gold); font-weight:700; cursor:pointer;
+  text-decoration:none; transition:color .15s;
+}
+.switch-link:hover { color:var(--gold2) }
+
+/* Success state */
+.success-screen {
+  display:none; text-align:center;
+  animation:fadeUp .5s var(--ease) both;
+}
+.success-screen.show { display:block }
+.success-icon {
+  width:72px; height:72px; border-radius:20px;
+  background:var(--green-bg); border:2px solid rgba(13,150,104,0.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:32px; margin:0 auto 20px;
+  animation:checkPop .5s var(--spring) both;
+}
+.success-title { font-family:var(--serif); font-size:28px; font-weight:700; color:var(--w100); margin-bottom:8px }
+.success-sub { font-size:14px; color:var(--w35); line-height:1.6; margin-bottom:28px; max-width:320px; margin-left:auto; margin-right:auto }
+.go-btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:14px 28px; border-radius:11px;
+  background:var(--gold); color:#07101E;
+  font-size:14px; font-weight:800; cursor:pointer;
+  border:none; transition:all .2s var(--ease);
+  box-shadow:0 6px 24px rgba(201,168,76,0.25);
+}
+.go-btn:hover { background:var(--gold2); transform:translateY(-2px) }
+
+/* Forgot pw link */
+.forgot-link {
+  font-size:11px; font-weight:700; color:var(--w35);
+  cursor:pointer; transition:color .15s; float:right; margin-top:-4px;
+}
+.forgot-link:hover { color:var(--gold) }
+
+/* Back to landing */
+.back-link {
+  position:absolute; top:28px; left:36px;
+  display:flex; align-items:center; gap:6px;
+  font-size:12px; font-weight:600; color:var(--w35);
+  cursor:pointer; text-decoration:none; transition:color .15s;
+  z-index:10;
+}
+.back-link:hover { color:var(--w80) }
+
+/* Input autocomplete override */
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow:0 0 0 100px var(--ink3) inset !important;
+  -webkit-text-fill-color:var(--w100) !important;
+  border-color:var(--w10) !important;
+}
+
+/* Form panel transitions */
+.form-body { transition:opacity .25s ease, transform .25s ease }
+.form-body.hiding { opacity:0; transform:translateX(-10px); pointer-events:none }
+.form-body.entering { animation:slideLeft .3s var(--ease) both }
+
+/* Checkbox */
+.check-field { display:flex; align-items:flex-start; gap:10px; margin-bottom:16px }
+.custom-cb {
+  width:18px; height:18px; border-radius:5px; border:1.5px solid var(--w18);
+  background:var(--w03); cursor:pointer; flex-shrink:0; margin-top:1px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .18s; font-size:10px; color:transparent;
+}
+.custom-cb.checked { background:var(--gold); border-color:var(--gold); color:#07101E }
+.check-lbl { font-size:12px; color:var(--w35); line-height:1.5; cursor:pointer }
+.check-lbl a { color:var(--w55); text-decoration:underline; text-underline-offset:2px }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ══ LEFT PANEL ══ -->
+  <div class="left-panel">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+
+    <!-- Logo -->
+    <div class="lp-logo" style="animation:fadeIn .5s ease .1s both;position:relative;z-index:2">
+      <svg width="22" height="28" viewBox="0 0 31.72 40" fill="none"><g clip-path="url(#ll)"><path d="M31.72 19.98c-6.46-6.46-16.98-6.46-23.45 0l-5.85 5.85c-3.23 3.23-3.23 8.47 0 11.7 3.23 3.24 8.47 3.24 11.7 0l17.6-17.55z" fill="#0143FF"/><path d="M31.72 19.98c-6.46 6.47-16.98 6.47-23.45 0l-5.85-5.85c-3.23-3.23-3.23-8.47 0-11.7 3.23-3.24 8.47-3.24 11.7 0l17.6 17.55z" fill="#20CEFE"/><path d="M31.49 19.98c-6.38 6.28-16.63 6.28-23.02 0 6.39-6.28 16.64-6.28 23.02 0z" fill="#01FFFF" stroke="#01FFFF" stroke-width=".28"/></g><defs><clipPath id="ll"><rect width="31.72" height="40" fill="white"/></clipPath></defs></svg>
+      <span class="lp-logo-text">Biotale</span>
+    </div>
+
+    <!-- Hero -->
+    <div class="lp-hero">
+      <div class="lp-eyebrow" style="animation:fadeUp .5s var(--ease) .2s both">
+        <span class="lp-eyebrow-line"></span>
+        AI Adoption Intelligence
+        <span class="lp-eyebrow-line"></span>
+      </div>
+
+      <div class="lp-quote" style="animation:fadeUp .6s var(--ease) .25s both">
+        The intelligence layer<br>your AI decisions<br><em>deserve.</em>
+      </div>
+
+      <!-- Stats -->
+      <div class="lp-stats" style="animation:fadeUp .6s var(--ease) .3s both">
+        <div class="lp-stat">
+          <div class="ls-val" id="cnt-orgs">340</div>
+          <div class="ls-lbl">Orgs tracked</div>
+        </div>
+        <div class="lp-stat">
+          <div class="ls-val">$2.9M</div>
+          <div class="ls-lbl">Avg savings found</div>
+        </div>
+        <div class="lp-stat">
+          <div class="ls-val">10 min</div>
+          <div class="ls-lbl">To first insight</div>
+        </div>
+      </div>
+
+      <!-- Testimonial -->
+      <div class="lp-testimonial">
+        <div class="t-stars" id="stars">★★★★★</div>
+        <div class="t-text" id="t-quote">"We built a <strong>board-ready investment case in 2 hours</strong> — with McKinsey citations and a live ROI model. The CFO approved it on the first read."</div>
+        <div class="t-author">
+          <div class="t-av" id="t-av" style="background:#0143FF">AK</div>
+          <div>
+            <div class="t-name" id="t-name">Alex Kim</div>
+            <div class="t-role" id="t-role">Head of AI Ops · Series B SaaS · 1,200 employees</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proof pills -->
+      <div class="lp-proof" style="animation:fadeUp .6s var(--ease) .5s both">
+        <div class="proof-pill"><span class="pill-dot" style="background:#0D9668"></span>EU AI Act compliant</div>
+        <div class="proof-pill"><span class="pill-dot" style="background:#0143FF"></span>McKinsey-cited</div>
+        <div class="proof-pill"><span class="pill-dot" style="background:#C9A84C"></span>14-day free trial</div>
+        <div class="proof-pill"><span class="pill-dot" style="background:#20CEFE"></span>SOC2 ready</div>
+      </div>
+    </div>
+
+    <!-- Vertical ticker -->
+    <div class="lp-ticker-wrap">
+      <div class="lp-ticker-inner">
+        <div class="lp-tick">68 orgs deployed payroll AI this quarter</div>
+        <div class="lp-tick">McKinsey · 3.5× ROI · 18 months</div>
+        <div class="lp-tick">74% of pilots fail without structure</div>
+        <div class="lp-tick">LLM costs fell 72% in 2024</div>
+        <div class="lp-tick">$407B enterprise AI by 2027</div>
+        <div class="lp-tick">EU AI Act enforcement active</div>
+        <div class="lp-tick">Gartner · 36.2% market CAGR</div>
+        <div class="lp-tick">68 orgs deployed payroll AI this quarter</div>
+        <div class="lp-tick">McKinsey · 3.5× ROI · 18 months</div>
+        <div class="lp-tick">74% of pilots fail without structure</div>
+        <div class="lp-tick">LLM costs fell 72% in 2024</div>
+        <div class="lp-tick">$407B enterprise AI by 2027</div>
+        <div class="lp-tick">EU AI Act enforcement active</div>
+        <div class="lp-tick">Gartner · 36.2% market CAGR</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT PANEL ══ -->
+  <div class="right-panel">
+    <a class="back-link" href="landing.html">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back
+    </a>
+
+    <div class="form-container">
+
+      <!-- Mode toggle -->
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="btnSignup" onclick="setMode('signup')">Create account</button>
+        <button class="mode-btn" id="btnLogin" onclick="setMode('login')">Sign in</button>
+      </div>
+
+      <!-- ── SUCCESS SCREEN ── -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon">✓</div>
+        <div class="success-title">You're in.</div>
+        <div class="success-sub" id="successMsg">Your account is ready. Your 14-day free trial starts now — no credit card needed.</div>
+        <button class="go-btn" onclick="window.location='discovery.html'">
+          Open Biotale
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.5 4.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <!-- ── FORM BODY ── -->
+      <div id="formBody">
+
+        <!-- SIGNUP -->
+        <div id="signupForm">
+          <div class="form-title">Start for <em>free.</em></div>
+          <div class="form-sub">14-day trial, no card required. Then $10/month — less than a coffee.</div>
+
+          <!-- Plan badge -->
+          <div class="plan-badge">
+            <div class="pb-icon">✦</div>
+            <div class="pb-info">
+              <div class="pb-title">Founder Rate · Early Access</div>
+              <div class="pb-sub">First 500 subscribers · Full platform access</div>
+            </div>
+            <div class="pb-price">$10<span>/mo</span></div>
+          </div>
+
+          <!-- Social -->
+          <div class="social-row">
+            <button class="social-btn" onclick="socialAuth('Google')">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Google
+            </button>
+            <button class="social-btn" onclick="socialAuth('Microsoft')">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#00a4ef" d="M13 1h10v10H13z"/><path fill="#7fba00" d="M1 13h10v10H1z"/><path fill="#ffb900" d="M13 13h10v10H13z"/></svg>
+              Microsoft
+            </button>
+          </div>
+
+          <div class="or-divider"><span class="or-line"></span>or<span class="or-line"></span></div>
+
+          <!-- Name row -->
+          <div class="name-row">
+            <div class="field">
+              <label class="field-label">First name</label>
+              <div class="field-wrap">
+                <svg class="field-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5.5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 13c0-2.21 2.686-4 6-4s6 1.79 6 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <input class="field-input" type="text" id="firstName" placeholder="Alex" autocomplete="given-name">
+              </div>
+              <div class="field-error" id="err-firstName">Please enter your first name.</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Last name</label>
+              <div class="field-wrap">
+                <svg class="field-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5.5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 13c0-2.21 2.686-4 6-4s6 1.79 6 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <input class="field-input" type="text" id="lastName" placeholder="Kim" autocomplete="family-name">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Work email</label>
+            <div class="field-wrap">
+              <svg class="field-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 4h12v8a1 1 0 01-1 1H3a1 1 0 01-1-1V4z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <input class="field-input" type="email" id="signupEmail" placeholder="alex@company.com" autocomplete="email">
+            </div>
+            <div class="field-error" id="err-signupEmail">Please enter a valid email address.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Password</label>
+            <div class="field-wrap">
+              <svg class="field-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="7" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <input class="field-input" type="password" id="signupPw" placeholder="Min. 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+              <button class="pw-toggle" onclick="togglePw('signupPw',this)" type="button" tabindex="-1">
+                <svg id="eye-signupPw" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
+              </button>
+            </div>
+            <div class="strength-wrap" id="strengthWrap">
+              <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+              <div class="strength-lbl" id="strengthLbl"></div>
+            </div>
+            <div class="field-error" id="err-signupPw">Password must be at least 8 characters.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Organization <span style="color:var(--w18);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+            <div class="field-wrap">
+              <svg class="field-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="13" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 3V2.5a1 1 0 011-1h4a1 1 0 011 1V3" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 7h13" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <input class="field-input" type="text" id="orgName" placeholder="Acme Corporation" autocomplete="organization">
+            </div>
+          </div>
+
+          <div class="check-field">
+            <div class="custom-cb" id="terms-cb" onclick="toggleCb('terms-cb')"></div>
+            <div class="check-lbl" onclick="toggleCb('terms-cb')">I agree to the <a onclick="event.stopPropagation()">Terms of Service</a> and <a onclick="event.stopPropagation()">Privacy Policy</a></div>
+          </div>
+          <div class="field-error" id="err-terms" style="margin-top:-8px;margin-bottom:12px">Please agree to the terms to continue.</div>
+
+          <button class="submit-btn" onclick="handleSignup()">
+            <span class="btn-text">Start 14-day free trial →</span>
+            <div class="spinner"></div>
+          </button>
+
+          <div class="terms-text">No credit card required. $10/month after trial. Cancel anytime.</div>
+          <div class="switch-text">Already have an account? <span class="switch-link" onclick="setMode('login')">Sign in</span></div>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="loginForm" style="display:none">
+          <div class="form-title">Welcome <em>back.</em></div>
+          <div class="form-sub">Sign in to your Biotale workspace.</div>
+
+          <div class="social-row">
+            <button class="social-btn" onclick="socialAuth('Google')">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Google
+            </button>
+            <button class="social-btn" onclick="socialAuth('Microsoft')">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#00a4ef" d="M13 1h10v10H13z"/><path fill="#7fba00" d="M1 13h10v10H1z"/><path fill="#ffb900" d="M13 13h10v10H13z"/></svg>
+              Microsoft
+            </button>
+          </div>
+
+          <div class="or-divider"><span class="or-line"></span>or<span class="or-line"></span></div>
+
+          <div class="field">
+            <label class="field-label">Email</label>
+            <div class="field-wrap">
+              <svg class="field-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 4h12v8a1 1 0 01-1 1H3a1 1 0 01-1-1V4z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <input class="field-input" type="email" id="loginEmail" placeholder="alex@company.com" autocomplete="email">
+            </div>
+            <div class="field-error" id="err-loginEmail">Please enter a valid email address.</div>
+          </div>
+
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+              <label class="field-label" style="margin-bottom:0">Password</label>
+              <span class="forgot-link" onclick="showForgot()">Forgot password?</span>
+            </div>
+            <div class="field-wrap">
+              <svg class="field-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="7" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <input class="field-input" type="password" id="loginPw" placeholder="Your password" autocomplete="current-password">
+              <button class="pw-toggle" onclick="togglePw('loginPw',this)" type="button" tabindex="-1">
+                <svg id="eye-loginPw" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
+              </button>
+            </div>
+            <div class="field-error" id="err-loginPw">Please enter your password.</div>
+          </div>
+
+          <button class="submit-btn" id="loginSubmitBtn" onclick="handleLogin()">
+            <span class="btn-text">Sign in to Biotale →</span>
+            <div class="spinner"></div>
+          </button>
+
+          <div class="switch-text" style="margin-top:20px">Don't have an account? <span class="switch-link" onclick="setMode('signup')">Start free trial</span></div>
+        </div>
+
+        <!-- FORGOT PASSWORD -->
+        <div id="forgotForm" style="display:none">
+          <button style="background:none;border:none;color:var(--w35);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px;margin-bottom:24px;font-family:var(--sans);padding:0;transition:color .15s" onclick="setMode('login')" onmouseover="this.style.color='var(--w80)'" onmouseout="this.style.color='var(--w35)'">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back to sign in
+          </button>
+          <div class="form-title">Reset your <em>password.</em></div>
+          <div class="form-sub" style="margin-bottom:28px">Enter your email and we'll send a reset link within 60 seconds.</div>
+          <div class="field">
+            <label class="field-label">Email address</label>
+            <div class="field-wrap">
+              <svg class="field-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 4h12v8a1 1 0 01-1 1H3a1 1 0 01-1-1V4z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <input class="field-input" type="email" id="forgotEmail" placeholder="alex@company.com">
+            </div>
+          </div>
+          <button class="submit-btn" onclick="handleForgot()">
+            <span class="btn-text">Send reset link →</span>
+            <div class="spinner"></div>
+          </button>
+        </div>
+
+      </div><!-- /formBody -->
+    </div><!-- /form-container -->
+  </div><!-- /right-panel -->
+</div><!-- /shell -->
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let currentMode = 'signup';
+let cbStates = { 'terms-cb': false };
+
+// ═══════════════════════════════════════
+// MODE SWITCHING
+// ═══════════════════════════════════════
+function setMode(mode) {
+  currentMode = mode;
+  clearAllErrors();
+
+  document.getElementById('btnSignup').classList.toggle('active', mode === 'signup');
+  document.getElementById('btnLogin').classList.toggle('active', mode === 'login');
+
+  const forms = ['signupForm', 'loginForm', 'forgotForm'];
+  forms.forEach(id => {
+    const el = document.getElementById(id);
+    el.style.display = 'none';
+  });
+
+  const target = mode === 'signup' ? 'signupForm' : mode === 'login' ? 'loginForm' : 'forgotForm';
+  const el = document.getElementById(target);
+  el.style.display = 'block';
+  el.style.animation = 'slideLeft .28s var(--ease) both';
+  setTimeout(() => { el.style.animation = '' }, 350);
+
+  // Toggle visibility of mode buttons for forgot
+  document.querySelector('.mode-toggle').style.display = mode === 'forgot' ? 'none' : '';
+}
+
+function showForgot() { setMode('forgot') }
+
+// ═══════════════════════════════════════
+// CHECKBOX
+// ═══════════════════════════════════════
+function toggleCb(id) {
+  cbStates[id] = !cbStates[id];
+  const el = document.getElementById(id);
+  el.classList.toggle('checked', cbStates[id]);
+  el.textContent = cbStates[id] ? '✓' : '';
+}
+
+// ═══════════════════════════════════════
+// PASSWORD VISIBILITY
+// ═══════════════════════════════════════
+function togglePw(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const isText = input.type === 'text';
+  input.type = isText ? 'password' : 'text';
+  const eye = document.getElementById('eye-' + inputId);
+  if (eye) {
+    eye.innerHTML = isText
+      ? '<path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/>'
+      : '<path d="M2 2l12 12M6.5 6.5A3 3 0 009.5 9.5M3 4.5C1.8 5.7 1 7 1 8c0 0 2.5 5 7 5a6.5 6.5 0 002.5-.5M7 3.1A6.5 6.5 0 0115 8c-.3.8-.8 1.6-1.4 2.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>';
+  }
+}
+
+// ═══════════════════════════════════════
+// PASSWORD STRENGTH
+// ═══════════════════════════════════════
+function checkStrength(pw) {
+  const wrap = document.getElementById('strengthWrap');
+  const fill = document.getElementById('strengthFill');
+  const lbl  = document.getElementById('strengthLbl');
+
+  if (!pw) { wrap.classList.remove('show'); return }
+  wrap.classList.add('show');
+
+  let score = 0;
+  if (pw.length >= 8)  score++;
+  if (pw.length >= 12) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+  const levels = [
+    { w:'20%',  bg:'#DC2626', label:'Weak' },
+    { w:'40%',  bg:'#DC2626', label:'Weak' },
+    { w:'60%',  bg:'#D97706', label:'Fair' },
+    { w:'80%',  bg:'#0D9668', label:'Good' },
+    { w:'100%', bg:'#0D9668', label:'Strong ✓' },
+  ];
+  const l = levels[Math.max(0, score - 1)] || levels[0];
+  fill.style.width = l.w;
+  fill.style.background = l.bg;
+  lbl.textContent = l.label;
+  lbl.style.color = l.bg;
+}
+
+// ═══════════════════════════════════════
+// VALIDATION
+// ═══════════════════════════════════════
+function showError(id, show) {
+  const el = document.getElementById('err-' + id);
+  if (!el) return;
+  el.classList.toggle('show', show);
+  const input = document.getElementById(id);
+  if (input) input.classList.toggle('has-error', show);
+}
+function clearAllErrors() {
+  document.querySelectorAll('.field-error').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.field-input').forEach(i => i.classList.remove('has-error'));
+}
+function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) }
+
+// ═══════════════════════════════════════
+// SIGNUP
+// ═══════════════════════════════════════
+function handleSignup() {
+  clearAllErrors();
+  const first   = document.getElementById('firstName')?.value.trim();
+  const email   = document.getElementById('signupEmail')?.value.trim();
+  const pw      = document.getElementById('signupPw')?.value;
+  const terms   = cbStates['terms-cb'];
+
+  let valid = true;
+  if (!first) { showError('firstName', true); valid = false }
+  if (!isValidEmail(email)) { showError('signupEmail', true); valid = false }
+  if (!pw || pw.length < 8) { showError('signupPw', true); valid = false }
+  if (!terms) { showError('terms', true); valid = false }
+  if (!valid) return;
+
+  // Simulate async
+  const btn = document.querySelector('#signupForm .submit-btn');
+  btn.classList.add('loading');
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    document.getElementById('formBody').style.display = 'none';
+    document.querySelector('.mode-toggle').style.display = 'none';
+    const suc = document.getElementById('successScreen');
+    suc.classList.add('show');
+    document.getElementById('successMsg').textContent =
+      `Welcome${first ? ', ' + first : ''}! Your account is ready. Your 14-day free trial starts now — no credit card needed.`;
+  }, 1800);
+}
+
+// ═══════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════
+function handleLogin() {
+  clearAllErrors();
+  const email = document.getElementById('loginEmail')?.value.trim();
+  const pw    = document.getElementById('loginPw')?.value;
+
+  let valid = true;
+  if (!isValidEmail(email)) { showError('loginEmail', true); valid = false }
+  if (!pw) { showError('loginPw', true); valid = false }
+  if (!valid) return;
+
+  const btn = document.getElementById('loginSubmitBtn');
+  btn.classList.add('loading');
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    document.getElementById('formBody').style.display = 'none';
+    document.querySelector('.mode-toggle').style.display = 'none';
+    const suc = document.getElementById('successScreen');
+    document.getElementById('successMsg').textContent = 'Welcome back. Taking you to your workspace now.';
+    suc.classList.add('show');
+  }, 1400);
+}
+
+// ═══════════════════════════════════════
+// FORGOT PASSWORD
+// ═══════════════════════════════════════
+function handleForgot() {
+  const email = document.getElementById('forgotEmail')?.value.trim();
+  if (!isValidEmail(email)) return;
+  const btn = document.querySelector('#forgotForm .submit-btn');
+  btn.classList.add('loading');
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    btn.querySelector('.btn-text').textContent = '✓ Reset link sent — check your inbox';
+    btn.style.background = 'var(--green)';
+    btn.style.pointerEvents = 'none';
+  }, 1200);
+}
+
+// ═══════════════════════════════════════
+// SOCIAL AUTH
+// ═══════════════════════════════════════
+function socialAuth(provider) {
+  document.getElementById('formBody').style.display = 'none';
+  document.querySelector('.mode-toggle').style.display = 'none';
+  const suc = document.getElementById('successScreen');
+  document.getElementById('successMsg').textContent =
+    `Signed in with ${provider}. Your workspace is ready.`;
+  suc.classList.add('show');
+}
+
+// ═══════════════════════════════════════
+// TESTIMONIAL ROTATOR
+// ═══════════════════════════════════════
+const testimonials = [
+  {
+    quote: '"We built a <strong>board-ready investment case in 2 hours</strong> — with McKinsey citations and a live ROI model. The CFO approved it on the first read."',
+    name:'Alex Kim', role:'Head of AI Ops · Series B SaaS · 1,200 employees', av:'AK', bg:'#0143FF'
+  },
+  {
+    quote: '"The urgency framing changed everything. Biotale showed our board <strong>what the cost of waiting was.</strong> We closed the budget in one meeting."',
+    name:'Sarah Chen', role:'CFO · Mid-market financial services · 800 employees', av:'SC', bg:'#7C3AED'
+  },
+  {
+    quote: '"Nothing gave me the <strong>peer deployment data</strong> that Biotale does. Seeing 68 orgs in my segment moving on payroll AI — that was the moment I knew we had to act."',
+    name:'Marcus Petrov', role:'CTO · Regional enterprise · 3,400 employees', av:'MP', bg:'#0D9668'
+  }
+];
+
+let tIdx = 0;
+function rotateTesti() {
+  tIdx = (tIdx + 1) % testimonials.length;
+  const t = testimonials[tIdx];
+  const qEl   = document.getElementById('t-quote');
+  const nEl   = document.getElementById('t-name');
+  const rEl   = document.getElementById('t-role');
+  const avEl  = document.getElementById('t-av');
+  [qEl, nEl, rEl].forEach(el => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)' });
+  setTimeout(() => {
+    qEl.innerHTML = t.quote;
+    nEl.textContent = t.name;
+    rEl.textContent = t.role;
+    avEl.textContent = t.av;
+    avEl.style.background = t.bg;
+    [qEl, nEl, rEl].forEach(el => {
+      el.style.transition = 'opacity .4s ease, transform .4s ease';
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    });
+  }, 300);
+}
+setInterval(rotateTesti, 5000);
+
+// ═══════════════════════════════════════
+// ENTER KEY SUPPORT
+// ═══════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (currentMode === 'signup') handleSignup();
+  else if (currentMode === 'login') handleLogin();
+  else if (currentMode === 'forgot') handleForgot();
+});
+</script>
+</body>
+</html>
