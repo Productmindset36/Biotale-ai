@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Investment Briefing — Acme Corporation · Biotale</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root {
+  --bg:#F4F5F7; --white:#FFFFFF; --muted:#ECEEF2; --muted2:#F8F9FA;
+  --border:#E2E4EA; --border-l:#EDEEF2;
+  --blue:#0143FF; --blue-bg:#EBF0FF; --blue-dim:rgba(1,67,255,0.06);
+  --cyan:#20CEFE;
+  --green:#0D9668; --green-bg:#E8F5EF;
+  --amber:#D97706; --amber-bg:#FFF8EB;
+  --red:#DC2626; --red-bg:rgba(220,38,38,0.08);
+  --purple:#7C3AED;
+  --gold:#C9A84C; --gold2:#E4C76A; --gold-d:#8A6B28;
+  --gold-bg:rgba(201,168,76,0.08); --gold-border:rgba(201,168,76,0.22);
+  --t1:#111827; --t2:#4B5563; --t3:#9CA3AF; --t4:#D1D5DB;
+  /* light-mode sender variables */
+  --lt1:#111827; --lt2:#4B5563; --lt3:#9CA3AF; --lt4:#D1D5DB;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --serif:'Playfair Display',Georgia,serif;
+  --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --spring:cubic-bezier(0.34,1.56,0.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--gold-bg);color:var(--gold2)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideOutRight{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(100%)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes borderGlow{0%,100%{border-color:var(--gold-border)}50%{border-color:rgba(201,168,76,.5)}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes checkPop{0%{transform:scale(0) rotate(-15deg);opacity:0}60%{transform:scale(1.2) rotate(4deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ═══════════════════════════════════════
+   VIEW TOGGLE (sender vs recipient)
+═══════════════════════════════════════ */
+.view-toggle {
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  display:flex;gap:2px;z-index:200;
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:10px;padding:3px;
+  backdrop-filter:blur(12px);
+}
+.vt-btn {
+  padding:7px 18px;border-radius:7px;font-family:var(--sans);
+  font-size:12px;font-weight:600;cursor:pointer;border:none;
+  color:var(--t3);background:transparent;transition:all .2s;
+}
+.vt-btn.active{background:var(--gold);color:#07101E;font-weight:800}
+
+/* ═══════════════════════════════════════
+   SENDER VIEW — dashboard + drawer
+═══════════════════════════════════════ */
+#senderView{display:block}
+#recipientView{display:none}
+
+/* Mini dashboard context */
+.sender-context {
+  min-height:100vh;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  position:relative;
+}
+.sc-topbar{
+  height:52px;background:var(--white);border-bottom:1px solid var(--border-l);
+  display:flex;align-items:center;padding:0 28px;gap:12px;
+}
+.sc-tb-logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--lt1)}
+.sc-tb-crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--lt3)}
+.sc-tb-crumb span{color:var(--lt4);font-size:10px}
+.sc-tb-right{margin-left:auto;display:flex;gap:8px}
+.sc-btn{
+  padding:7px 16px;border-radius:8px;font-family:var(--sans);font-size:12px;font-weight:600;
+  cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--lt2);
+  transition:all .15s;display:flex;align-items:center;gap:5px;
+}
+.sc-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.sc-btn-primary{
+  padding:7px 16px;border-radius:8px;font-family:var(--sans);font-size:12px;font-weight:700;
+  cursor:pointer;background:var(--blue);color:#fff;border:none;
+  transition:all .15s;display:flex;align-items:center;gap:5px;
+  box-shadow:0 2px 8px rgba(1,67,255,.2);
+}
+.sc-btn-primary:hover{background:#0035D4;transform:translateY(-1px)}
+
+/* Context card showing what's being shared */
+.share-context-card {
+  margin:40px auto;max-width:680px;padding:0 28px;
+}
+.scc-label{font-size:10px;font-weight:700;color:var(--lt3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.scc-label::after{content:'';flex:1;height:1px;background:var(--border-l)}
+.scc-card{
+  background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:24px;
+  box-shadow:0 4px 20px rgba(0,0,0,.06);
+  margin-bottom:16px;
+}
+.scc-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.scc-icon{width:44px;height:44px;border-radius:12px;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.scc-title{font-size:18px;font-weight:800;color:var(--lt1);margin-bottom:3px}
+.scc-sub{font-size:13px;color:var(--lt3);line-height:1.5}
+.scc-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.scc-metric{padding:12px 14px;border-radius:10px;background:var(--muted2);border:1px solid var(--border-l)}
+.scm-val{font-family:var(--mono);font-size:18px;font-weight:800;line-height:1;margin-bottom:3px}
+.scm-lbl{font-size:9px;font-weight:700;color:var(--lt3);text-transform:uppercase;letter-spacing:.5px}
+
+/* Share trigger button */
+.share-trigger{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 32px;border-radius:12px;
+  background:var(--blue);color:#fff;
+  font-size:15px;font-weight:700;cursor:pointer;border:none;
+  box-shadow:0 6px 24px rgba(1,67,255,.25);
+  transition:all .22s var(--ease);margin:0 auto;
+  display:block;
+}
+.share-trigger:hover{background:#0035D4;transform:translateY(-2px);box-shadow:0 10px 32px rgba(1,67,255,.3)}
+
+/* ── SHARE DRAWER ── */
+.drawer-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:100;
+  opacity:0;transition:opacity .25s;pointer-events:none;
+  backdrop-filter:blur(2px);
+}
+.drawer-overlay.open{opacity:1;pointer-events:all}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:480px;
+  background:var(--white);z-index:101;
+  display:flex;flex-direction:column;
+  box-shadow:-20px 0 60px rgba(0,0,0,.12);
+  transform:translateX(100%);transition:transform .35s var(--ease);
+}
+.drawer.open{transform:translateX(0)}
+.drawer-head{
+  padding:20px 24px;border-bottom:1px solid var(--border-l);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.drawer-title{font-size:16px;font-weight:800;color:var(--lt1)}
+.drawer-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--lt3);transition:all .15s}
+.drawer-close:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.drawer-body{flex:1;overflow-y:auto;padding:24px}
+.drawer-footer{padding:16px 24px;border-top:1px solid var(--border-l);flex-shrink:0}
+
+/* Drawer fields */
+.d-field{margin-bottom:20px}
+.d-label{font-size:11px;font-weight:700;color:var(--lt3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.d-label-sub{font-size:10px;font-weight:400;color:var(--lt4);text-transform:none;letter-spacing:0}
+
+/* Reviewer chips */
+.reviewer-grid{display:flex;flex-direction:column;gap:7px}
+.reviewer-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  border:1.5px solid var(--border-l);background:var(--muted2);
+  cursor:pointer;transition:all .15s;
+}
+.reviewer-row:hover{border-color:var(--blue);background:var(--blue-bg)}
+.reviewer-row.selected{border-color:var(--blue);background:var(--blue-bg)}
+.rr-cb{
+  width:18px;height:18px;border-radius:5px;border:1.5px solid var(--lt4);
+  background:var(--white);display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:transparent;flex-shrink:0;transition:all .15s;
+}
+.reviewer-row.selected .rr-cb{background:var(--blue);border-color:var(--blue);color:#fff}
+.rr-avatar{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+.rr-info{flex:1;min-width:0}
+.rr-name{font-size:12px;font-weight:700;color:var(--lt1)}
+.rr-role{font-size:10px;color:var(--lt3);margin-top:1px}
+.rr-dept{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--muted);color:var(--lt3);flex-shrink:0}
+
+/* Message textarea */
+.d-textarea{
+  width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--white);font-family:var(--sans);font-size:13px;color:var(--lt1);
+  resize:none;outline:none;height:90px;transition:border-color .2s;
+}
+.d-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(1,67,255,.06)}
+
+/* Scope toggle */
+.scope-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.scope-opt{
+  padding:10px 14px;border-radius:9px;border:1.5px solid var(--border);background:var(--muted2);
+  cursor:pointer;transition:all .15s;text-align:center;
+}
+.scope-opt:hover{border-color:var(--blue);background:var(--blue-bg)}
+.scope-opt.active{border-color:var(--blue);background:var(--blue-bg);box-shadow:0 0 0 2px rgba(1,67,255,.08)}
+.so-title{font-size:12px;font-weight:700;color:var(--lt1)}
+.so-sub{font-size:10px;color:var(--lt3);margin-top:2px}
+
+/* Deadline picker */
+.d-date{
+  width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--white);font-family:var(--sans);font-size:13px;color:var(--lt1);
+  outline:none;transition:border-color .2s;
+}
+.d-date:focus{border-color:var(--blue)}
+
+/* Send button */
+.send-btn{
+  width:100%;padding:14px;border-radius:10px;
+  background:var(--blue);color:#fff;
+  font-family:var(--sans);font-size:14px;font-weight:800;
+  cursor:pointer;border:none;
+  box-shadow:0 4px 16px rgba(1,67,255,.22);
+  transition:all .2s var(--ease);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.send-btn:hover{background:#0035D4;transform:translateY(-1px);box-shadow:0 8px 24px rgba(1,67,255,.3)}
+.send-success{
+  display:none;flex-direction:column;align-items:center;
+  padding:32px 24px;text-align:center;
+}
+.send-success.show{display:flex}
+.send-check{width:56px;height:56px;border-radius:16px;background:var(--green-bg);border:2px solid rgba(13,150,104,.2);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px;animation:checkPop .4s var(--spring) both}
+.send-success-title{font-size:17px;font-weight:800;color:var(--lt1);margin-bottom:6px}
+.send-success-sub{font-size:13px;color:var(--lt3);line-height:1.55;margin-bottom:20px}
+.invite-chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.invite-chip{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:100px;background:var(--muted2);border:1px solid var(--border-l);font-size:11px;font-weight:600;color:var(--lt2)}
+.invite-chip .ic-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ═══════════════════════════════════════
+   RECIPIENT VIEW — dark editorial
+═══════════════════════════════════════ */
+#recipientView{
+  min-height:100vh;background:var(--bg);
+}
+
+/* Orb bg */
+.orb{position:fixed;border-radius:50%;pointer-events:none;filter:blur(80px);opacity:.18;z-index:0}
+.orb-a{width:600px;height:600px;background:radial-gradient(circle,rgba(1,67,255,.15),transparent 70%);top:-200px;left:-100px}
+.orb-b{width:400px;height:400px;background:radial-gradient(circle,rgba(201,168,76,.1),transparent 70%);bottom:0;right:-80px}
+
+/* Grid overlay */
+.rv-grid-bg{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(1,67,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(1,67,255,.04) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);
+}
+
+/* RV Nav */
+.rv-nav{
+  position:sticky;top:0;z-index:10;
+  padding:0 48px;height:60px;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border-l);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.rv-logo{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;color:var(--t1)}
+.rv-logo-sub{font-size:11px;color:var(--t3);margin-left:4px;font-weight:400}
+.rv-nav-right{display:flex;align-items:center;gap:10px}
+.rv-sender{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 12px 5px 8px;border-radius:100px;
+  border:1px solid var(--border);background:var(--muted2);
+  font-size:11px;color:var(--t2);
+}
+.rv-sender-av{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff;flex-shrink:0}
+.rv-deadline{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:100px;
+  border:1px solid var(--amber-bg);background:var(--amber-bg);
+  font-size:10px;font-weight:700;color:var(--amber);
+}
+.rv-dl-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);animation:pulse 2s infinite}
+.rv-action-btn{
+  padding:9px 20px;border-radius:9px;
+  background:var(--gold);color:#07101E;
+  font-size:13px;font-weight:800;cursor:pointer;border:none;
+  box-shadow:0 4px 16px rgba(201,168,76,.25);
+  transition:all .2s;
+}
+.rv-action-btn:hover{background:var(--gold2);transform:translateY(-1px)}
+
+/* RV body */
+.rv-body{max-width:860px;margin:0 auto;padding:52px 40px 100px;position:relative;z-index:1}
+
+/* Hero */
+.rv-hero{margin-bottom:44px;animation:fadeUp .6s var(--ease) .1s both;padding-top:12px}
+.rv-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--blue);
+  margin-bottom:18px;
+}
+.rv-eyebrow-line{width:20px;height:1.5px;background:var(--blue);flex-shrink:0}
+.rv-h1{font-family:var(--serif);font-size:clamp(34px,4.5vw,52px);font-weight:900;line-height:1.1;letter-spacing:-.4px;color:var(--t1);margin-bottom:14px}
+.rv-h1 em{font-style:italic;color:var(--blue)}
+.rv-sub{font-size:16px;color:var(--t2);line-height:1.65;max-width:580px}
+
+/* KPI grid */
+.rv-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:36px;animation:fadeUp .6s var(--ease) .15s both}
+.rv-kpi{
+  padding:20px 18px;border-radius:14px;
+  border:1px solid var(--border-l);background:var(--white);
+  transition:all .2s;
+}
+.rv-kpi:hover{border-color:var(--blue);background:var(--blue-bg)}
+.rv-kpi-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:8px}
+.rv-kpi-val{font-family:var(--mono);font-size:26px;font-weight:800;line-height:1;margin-bottom:4px}
+.rv-kpi-sub{font-size:10px;color:var(--t3);line-height:1.4}
+
+/* Sections */
+.rv-section{margin-bottom:36px;animation:fadeUp .6s var(--ease) .2s both}
+.rv-section-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.rv-section-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--t3)}
+.rv-section-line{flex:1;height:1px;background:var(--border-l)}
+
+/* Investment case card */
+.inv-card{
+  background:var(--white);border:1px solid var(--border-l);border-radius:16px;overflow:hidden;
+  position:relative;
+}
+.inv-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.inv-card-head{padding:24px 28px 18px;border-bottom:1px solid var(--border-l)}
+.ich-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.ich-badge-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ich-badge{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:3px 9px;border-radius:5px}
+.ich-invest{background:var(--green-bg);color:var(--green)}
+.ich-bleed{background:var(--red-bg);color:var(--red)}
+.ich-score{font-family:var(--mono);font-size:32px;font-weight:800;line-height:1}
+.ich-score-lbl{font-size:9px;font-weight:700;text-transform:uppercase;color:var(--w30);margin-top:2px;text-align:right}
+.ich-title{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--t1);margin-bottom:6px;line-height:1.2}
+.ich-desc{font-size:13px;color:var(--t2);line-height:1.65}
+.ich-desc strong{color:var(--t1)}
+.inv-card-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--border-l);background:var(--muted2)}
+.icm-cell{padding:16px 20px;border-right:1px solid var(--border-l)}
+.icm-cell:last-child{border-right:none}
+.icm-val{font-family:var(--mono);font-size:20px;font-weight:800;line-height:1;margin-bottom:4px}
+.icm-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3)}
+
+/* Workflow */
+.wf-chain{display:flex;align-items:center;gap:0;flex-wrap:wrap;row-gap:8px;padding:18px 24px;border-top:1px solid var(--border-l);background:var(--muted2)}
+.wf-node{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-l);background:var(--white);font-size:11px;font-weight:600;color:var(--t2);white-space:nowrap;transition:all .15s}
+.wf-node:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.wf-arr{color:var(--t4);font-size:11px;margin:0 5px;font-family:var(--mono)}
+
+/* Financial table */
+.fin-table{width:100%;border-collapse:collapse;font-size:12px}
+.fin-table th{padding:10px 14px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);border-bottom:1px solid var(--border);background:var(--muted2)}
+.fin-table th:not(:first-child){text-align:right}
+.fin-table td{padding:11px 14px;border-bottom:1px solid var(--border-l);color:var(--t2);vertical-align:middle}
+.fin-table td:not(:first-child){text-align:right;font-family:var(--mono);font-weight:600}
+.fin-table tr:hover td{background:var(--muted2)}
+.fin-table td.highlight{color:var(--green);font-weight:800}
+.fin-table td.strong{color:var(--t1);font-weight:700}
+.fin-table tr.total td{color:var(--green);font-weight:800;border-top:1px solid var(--line);border-bottom:none;font-size:13px}
+
+/* Research citations */
+.cite-list{display:flex;flex-direction:column;gap:10px}
+.cite-item{padding:14px 18px;border-radius:12px;border:1px solid var(--border-l);background:var(--white);cursor:pointer;transition:all .2s}
+.cite-item:hover{border-color:var(--blue);background:var(--blue-bg)}
+.ci-source{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--blue);margin-bottom:4px}
+.ci-text{font-size:13px;color:var(--t2);line-height:1.55}
+.ci-text strong{color:var(--t1)}
+.ci-bar-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.ci-bar-track{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.ci-bar-fill{height:100%;border-radius:2px;background:var(--blue);animation:barGrow .9s var(--ease) .3s both}
+.ci-pct{font-size:10px;font-family:var(--mono);font-weight:800;color:var(--blue)}
+
+/* Urgency statement */
+.urgency-card{
+  padding:22px 24px;border-radius:14px;
+  border:1.5px solid rgba(200,32,14,.25);background:rgba(200,32,14,.06);
+  position:relative;overflow:hidden;
+}
+.urgency-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#C8200E,#e83e2a)}
+.uc-eyebrow{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--red);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.uc-text{font-size:14px;color:var(--t2);line-height:1.7}
+.uc-text strong{color:#991b1b;font-weight:700}
+.uc-projection{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 14px;border-radius:8px;background:rgba(200,32,14,.06);border:1px solid rgba(200,32,14,.12)}
+.ucp-icon{font-size:16px}
+.ucp-text{font-size:12px;color:#dc2626;line-height:1.5}
+.ucp-text strong{color:#991b1b}
+
+/* ═══ VOTE PANEL ═══ */
+.vote-panel{
+  background:var(--white);border:1.5px solid var(--border);border-radius:20px;
+  overflow:hidden;position:sticky;bottom:0;z-index:5;
+  margin-top:40px;
+  animation:borderGlow 4s ease-in-out infinite;
+}
+.vote-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.vp-head{padding:22px 28px 16px;border-bottom:1px solid var(--border-l)}
+.vp-eyebrow{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--blue);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.vp-eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--blue);animation:pulse 2s infinite}
+.vp-title{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--t1);margin-bottom:4px;letter-spacing:-.2px}
+.vp-sub{font-size:13px;color:var(--t3);line-height:1.5}
+
+/* Vote tally bar */
+.vp-tally{padding:16px 28px;border-bottom:1px solid var(--border-l);display:flex;flex-direction:column;gap:8px}
+.vt-row{display:flex;align-items:center;gap:10px}
+.vt-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;width:70px;flex-shrink:0}
+.vt-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.vt-fill{height:100%;border-radius:3px;animation:barGrow .8s var(--ease) both}
+.vt-count{font-family:var(--mono);font-size:11px;font-weight:700;min-width:24px}
+.vt-names{font-size:10px;color:var(--t3);font-style:italic}
+
+/* Existing votes */
+.votes-grid{display:flex;flex-direction:column;gap:8px;padding:14px 28px;border-bottom:1px solid var(--border-l)}
+.vote-row-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-l)}
+.vote-row-item:last-child{border-bottom:none}
+.vri-avatar{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+.vri-info{flex:1;min-width:0}
+.vri-name{font-size:12px;font-weight:700;color:var(--t1)}
+.vri-role{font-size:10px;color:var(--t3);margin-top:1px}
+.vri-vote{font-size:10px;font-weight:800;padding:3px 9px;border-radius:5px;flex-shrink:0}
+.vote-approve{background:var(--green-bg);color:var(--green)}
+.vote-cond{background:var(--amber-bg);color:var(--amber)}
+.vote-pending{background:var(--muted);color:var(--t3)}
+
+/* Cast vote section */
+.vp-cast{padding:20px 28px 24px;background:var(--muted2)}
+.vpc-label{font-size:11px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
+.vote-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.vote-opt{
+  padding:14px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--white);
+  cursor:pointer;transition:all .2s var(--ease);text-align:center;
+}
+.vote-opt:hover{border-color:var(--blue);transform:translateY(-2px)}
+.vote-opt.selected-approve{border-color:var(--green);background:var(--green-bg)}
+.vote-opt.selected-cond{border-color:var(--amber);background:var(--amber-bg)}
+.vote-opt.selected-decline{border-color:var(--red);background:var(--red-bg)}
+.vo-icon{font-size:20px;margin-bottom:6px;display:block}
+.vo-label{font-size:12px;font-weight:800;color:var(--t1);margin-bottom:2px}
+.vo-sub{font-size:10px;color:var(--t3);line-height:1.3}
+.vote-comment{
+  width:100%;padding:11px 14px;border-radius:10px;
+  border:1.5px solid var(--border);background:var(--white);
+  font-family:var(--sans);font-size:13px;color:var(--t1);
+  resize:none;outline:none;height:72px;margin-bottom:14px;
+  transition:border-color .2s;
+}
+.vote-comment::placeholder{color:var(--t4)}
+.vote-comment:focus{border-color:var(--blue);background:var(--blue-bg)}
+.vote-submit{
+  width:100%;padding:14px;border-radius:11px;
+  background:var(--blue);
+  color:#07101E;font-size:14px;font-weight:800;cursor:pointer;border:none;
+  box-shadow:0 6px 24px rgba(201,168,76,.25);transition:all .22s var(--ease);
+}
+.vote-submit:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(201,168,76,.35)}
+.vote-submit:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* Vote success state */
+.vote-success{
+  padding:24px 28px;text-align:center;
+  display:none;animation:fadeUp .4s var(--ease) both;
+}
+.vote-success.show{display:block}
+.vs-check{width:52px;height:52px;border-radius:14px;background:rgba(13,150,104,.15);border:2px solid rgba(13,150,104,.25);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 14px;animation:checkPop .4s var(--spring) both}
+.vs-title{font-size:18px;font-weight:800;color:var(--w100);margin-bottom:6px;font-family:var(--serif)}
+.vs-sub{font-size:13px;color:var(--w30);line-height:1.55}
+
+/* Biotale upsell */
+.rv-upsell{
+  margin-top:36px;padding:24px 28px;
+  background:var(--muted2);border:1px solid var(--border-l);border-radius:16px;
+  display:flex;align-items:center;gap:20px;
+  animation:fadeUp .6s var(--ease) .4s both;
+}
+.rv-upsell:hover{border-color:var(--gold-border)}
+.ru-left{flex:1}
+.ru-eyebrow{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--blue);margin-bottom:6px}
+.ru-title{font-size:16px;font-weight:800;color:var(--t1);margin-bottom:4px}
+.ru-sub{font-size:12px;color:var(--t2);line-height:1.5}
+.ru-price{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--blue);margin-top:6px}
+.ru-btn{
+  padding:12px 22px;border-radius:10px;
+  background:var(--gold);color:#07101E;
+  font-size:13px;font-weight:800;cursor:pointer;border:none;
+  box-shadow:0 4px 16px rgba(201,168,76,.25);
+  transition:all .2s;white-space:nowrap;flex-shrink:0;
+}
+.ru-btn:hover{background:var(--gold2);transform:translateY(-2px)}
+
+/* Utility */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:800;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.3px}
+.w03{background:rgba(255,255,255,.03)}
+</style>
+</head>
+<body>
+
+<!-- View toggle (demo helper) -->
+<div class="view-toggle">
+  <button class="vt-btn active" onclick="showView('sender')">Sender view</button>
+  <button class="vt-btn" onclick="showView('recipient')">CFO recipient view →</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SENDER VIEW
+════════════════════════════════════════════════════ -->
+<div id="senderView">
+  <div class="sender-context">
+    <!-- Mini topbar -->
+    <div class="sc-topbar">
+      <div class="sc-tb-logo">
+        <svg width="18" height="23" viewBox="0 0 31.72 40" fill="none"><g clip-path="url(#sv)"><path d="M31.72 19.98c-6.46-6.46-16.98-6.46-23.45 0l-5.85 5.85c-3.23 3.23-3.23 8.47 0 11.7 3.23 3.24 8.47 3.24 11.7 0l17.6-17.55z" fill="#0143FF"/><path d="M31.72 19.98c-6.46 6.47-16.98 6.47-23.45 0l-5.85-5.85c-3.23-3.23-3.23-8.47 0-11.7 3.23-3.24 8.47-3.24 11.7 0l17.6 17.55z" fill="#20CEFE"/><path d="M31.49 19.98c-6.38 6.28-16.63 6.28-23.02 0 6.39-6.28 16.64-6.28 23.02 0z" fill="#01FFFF" stroke="#01FFFF" stroke-width=".28"/></g><defs><clipPath id="sv"><rect width="31.72" height="40" fill="white"/></clipPath></defs></svg>
+        Biotale
+      </div>
+      <div class="sc-tb-crumb">
+        <a style="color:var(--lt3);text-decoration:none;cursor:pointer" href="dashboard.html">Dashboard</a>
+        <span>›</span>
+        <a style="color:var(--lt3);text-decoration:none;cursor:pointer" href="investment-case.html">Investment Case</a>
+        <span>›</span>
+        <span style="color:var(--lt1);font-weight:700">Share briefing</span>
+      </div>
+      <div class="sc-tb-right">
+        <button class="sc-btn" onclick="window.location.href='dashboard.html'">← Dashboard</button>
+        <button class="sc-btn-primary" onclick="openDrawer()">📤 Share briefing</button>
+      </div>
+    </div>
+
+    <!-- What's being shared -->
+    <div class="share-context-card" style="padding-top:60px">
+      <div class="scc-label">What you're sharing</div>
+      <div class="scc-card">
+        <div class="scc-top">
+          <div class="scc-icon">💰</div>
+          <div>
+            <div class="scc-title">AI Investment Briefing — Acme Corporation</div>
+            <div class="scc-sub">Payroll Support Automation · Prepared by Navin Peiris · April 2026</div>
+          </div>
+        </div>
+        <div class="scc-metrics">
+          <div class="scc-metric"><div class="scm-val" style="color:#0D9668">$4.8M</div><div class="scm-lbl">3-yr NPV</div></div>
+          <div class="scc-metric"><div class="scm-val" style="color:#0143FF">127%</div><div class="scm-lbl">IRR</div></div>
+          <div class="scc-metric"><div class="scm-val" style="color:#D97706">7.2mo</div><div class="scm-lbl">Payback</div></div>
+          <div class="scc-metric"><div class="scm-val" style="color:#7C3AED">95</div><div class="scm-lbl">Confidence</div></div>
+        </div>
+      </div>
+
+      <div class="scc-label" style="margin-top:20px">Recipients will see</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:32px">
+        <div style="padding:14px;border-radius:10px;background:var(--muted2);border:1px solid var(--border-l);font-size:12px;color:var(--lt2)">
+          <div style="font-size:16px;margin-bottom:6px">📊</div>
+          <div style="font-weight:700;color:var(--lt1);margin-bottom:2px">Full investment case</div>
+          <div style="font-size:11px;color:var(--lt3)">NPV, IRR, financials, research citations</div>
+        </div>
+        <div style="padding:14px;border-radius:10px;background:var(--muted2);border:1px solid var(--border-l);font-size:12px;color:var(--lt2)">
+          <div style="font-size:16px;margin-bottom:6px">🗳️</div>
+          <div style="font-weight:700;color:var(--lt1);margin-bottom:2px">Stakeholder voting</div>
+          <div style="font-size:11px;color:var(--lt3)">Approve, conditional, or decline</div>
+        </div>
+        <div style="padding:14px;border-radius:10px;background:var(--muted2);border:1px solid var(--border-l);font-size:12px;color:var(--lt2)">
+          <div style="font-size:16px;margin-bottom:6px">💬</div>
+          <div style="font-weight:700;color:var(--lt1);margin-bottom:2px">Structured comments</div>
+          <div style="font-size:11px;color:var(--lt3)">Feedback fed back to workbench</div>
+        </div>
+      </div>
+
+      <div style="text-align:center">
+        <button class="share-trigger" onclick="openDrawer()">
+          📤 Send to stakeholders
+        </button>
+        <div style="font-size:11px;color:var(--lt4);margin-top:10px">Or: <span style="color:var(--blue);cursor:pointer;font-weight:700" onclick="showView('recipient')">Preview what the CFO sees →</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER OVERLAY -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+  <!-- SHARE DRAWER -->
+  <div class="drawer" id="shareDrawer">
+    <div class="drawer-head">
+      <div class="drawer-title">Send investment briefing</div>
+      <button class="drawer-close" onclick="closeDrawer()">×</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody">
+      <!-- Reviewers -->
+      <div class="d-field">
+        <div class="d-label">Select reviewers <span class="d-label-sub" id="selCount">0 selected</span></div>
+        <div class="reviewer-grid">
+          <div class="reviewer-row" onclick="toggleReviewer(this)" data-name="Sarah Chen" data-role="CFO" data-dept="Finance" data-color="#0143FF">
+            <div class="rr-cb">✓</div>
+            <div class="rr-avatar" style="background:#0143FF">SC</div>
+            <div class="rr-info">
+              <div class="rr-name">Sarah Chen</div>
+              <div class="rr-role">Chief Financial Officer</div>
+            </div>
+            <span class="rr-dept">Finance</span>
+          </div>
+          <div class="reviewer-row" onclick="toggleReviewer(this)" data-name="Marcus T." data-role="AI Engineering Lead" data-dept="Tech" data-color="#7C3AED">
+            <div class="rr-cb">✓</div>
+            <div class="rr-avatar" style="background:#7C3AED">MT</div>
+            <div class="rr-info">
+              <div class="rr-name">Marcus Thornton</div>
+              <div class="rr-role">AI Engineering Lead</div>
+            </div>
+            <span class="rr-dept">Tech</span>
+          </div>
+          <div class="reviewer-row" onclick="toggleReviewer(this)" data-name="Lisa Park" data-role="Chief Legal Officer" data-dept="Legal" data-color="#0D9668">
+            <div class="rr-cb">✓</div>
+            <div class="rr-avatar" style="background:#0D9668">LP</div>
+            <div class="rr-info">
+              <div class="rr-name">Lisa Park</div>
+              <div class="rr-role">Chief Legal Officer</div>
+            </div>
+            <span class="rr-dept">Legal</span>
+          </div>
+          <div class="reviewer-row" onclick="toggleReviewer(this)" data-name="James R." data-role="VP Operations" data-dept="Ops" data-color="#D97706">
+            <div class="rr-cb">✓</div>
+            <div class="rr-avatar" style="background:#D97706">JR</div>
+            <div class="rr-info">
+              <div class="rr-name">James Rodriguez</div>
+              <div class="rr-role">VP Operations</div>
+            </div>
+            <span class="rr-dept">Ops</span>
+          </div>
+          <div class="reviewer-row" onclick="toggleReviewer(this)" data-name="Kim L." data-role="Head of HR" data-dept="HR" data-color="#C8200E">
+            <div class="rr-cb">✓</div>
+            <div class="rr-avatar" style="background:#C8200E">KL</div>
+            <div class="rr-info">
+              <div class="rr-name">Kim Lee</div>
+              <div class="rr-role">Head of Human Resources</div>
+            </div>
+            <span class="rr-dept">HR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message -->
+      <div class="d-field">
+        <div class="d-label">Message <span class="d-label-sub">Optional</span></div>
+        <textarea class="d-textarea" id="reviewMsg" placeholder="Hi team — sharing our AI investment brief for Payroll Automation. Strong ROI signal: $4.8M NPV, 7.2mo payback. Would love your vote by next Friday.">Hi team — sharing our AI investment brief for Payroll Automation. The case is strong: $4.8M NPV, 127% IRR, 7.2-month payback. Based on research from McKinsey and Forrester, with live peer deployment data. Would love your vote by April 12.</textarea>
+      </div>
+
+      <!-- Scope -->
+      <div class="d-field">
+        <div class="d-label">Sharing scope</div>
+        <div class="scope-toggle">
+          <div class="scope-opt active" onclick="setScope(this)">
+            <div class="so-title">Investment brief</div>
+            <div class="so-sub">Financial case + research citations</div>
+          </div>
+          <div class="scope-opt" onclick="setScope(this)">
+            <div class="so-title">Full workbench</div>
+            <div class="so-sub">Prompts, evals, guardrails, workflow</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deadline -->
+      <div class="d-field">
+        <div class="d-label">Voting deadline</div>
+        <input type="date" class="d-date" id="deadline" value="2026-04-12">
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <div id="sendForm">
+        <button class="send-btn" id="sendBtn" onclick="sendReview()">
+          <span id="sendBtnText">Send to <span id="sendCount">0</span> reviewer(s)</span>
+        </button>
+      </div>
+      <div class="send-success" id="sendSuccess">
+        <div class="send-check">✓</div>
+        <div class="send-success-title">Briefing sent.</div>
+        <div class="send-success-sub">Your reviewers have been notified. You'll be alerted when each one votes.</div>
+        <div class="invite-chips" id="inviteChips"></div>
+        <div style="margin-top:16px">
+          <button style="background:none;border:none;font-family:var(--sans);font-size:12px;font-weight:700;color:var(--blue);cursor:pointer" onclick="closeDrawer()">← Back to dashboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     RECIPIENT VIEW (CFO)
+════════════════════════════════════════════════════ -->
+<div id="recipientView" style="display:none">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="rv-grid-bg"></div>
+
+  <!-- Nav -->
+  <div class="rv-nav">
+    <div class="rv-logo">
+      <svg width="18" height="23" viewBox="0 0 31.72 40" fill="none"><g clip-path="url(#rl)"><path d="M31.72 19.98c-6.46-6.46-16.98-6.46-23.45 0l-5.85 5.85c-3.23 3.23-3.23 8.47 0 11.7 3.23 3.24 8.47 3.24 11.7 0l17.6-17.55z" fill="#0143FF"/><path d="M31.72 19.98c-6.46 6.47-16.98 6.47-23.45 0l-5.85-5.85c-3.23-3.23-3.23-8.47 0-11.7 3.23-3.24 8.47-3.24 11.7 0l17.6 17.55z" fill="#20CEFE"/><path d="M31.49 19.98c-6.38 6.28-16.63 6.28-23.02 0 6.39-6.28 16.64-6.28 23.02 0z" fill="#01FFFF" stroke="#01FFFF" stroke-width=".28"/></g><defs><clipPath id="rl"><rect width="31.72" height="40" fill="white"/></clipPath></defs></svg>
+      Biotale<span class="rv-logo-sub">AI Investment Briefing</span>
+    </div>
+    <div class="rv-nav-right">
+      <div class="rv-sender"><div class="rv-sender-av">NP</div>Shared by Navin Peiris · Acme Corp</div>
+      <div class="rv-deadline"><span class="rv-dl-dot"></span>Vote due Apr 12</div>
+      <button class="rv-action-btn" onclick="document.getElementById('votePanel').scrollIntoView({behavior:'smooth'})">Cast your vote →</button>
+    </div>
+  </div>
+
+  <div class="rv-body">
+    <!-- Hero -->
+    <div class="rv-hero">
+      <div class="rv-eyebrow"><span class="rv-eyebrow-line"></span>AI Investment Briefing · Acme Corporation<span class="rv-eyebrow-line"></span></div>
+      <h1 class="rv-h1">Payroll Support<br><em>Automation.</em></h1>
+      <p class="rv-sub">A board-ready investment case prepared using McKinsey benchmarks, live peer deployment data, and Forrester TEI analysis. Your vote shapes the decision.</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="rv-kpi-grid">
+      <div class="rv-kpi">
+        <div class="rv-kpi-lbl">3-Year NPV</div>
+        <div class="rv-kpi-val" style="color:var(--green)">$4.8M</div>
+        <div class="rv-kpi-sub">At 12% discount rate</div>
+      </div>
+      <div class="rv-kpi">
+        <div class="rv-kpi-lbl">Risk-adjusted IRR</div>
+        <div class="rv-kpi-val" style="color:var(--blue)">127%</div>
+        <div class="rv-kpi-sub">After downside scenarios</div>
+      </div>
+      <div class="rv-kpi">
+        <div class="rv-kpi-lbl">Payback period</div>
+        <div class="rv-kpi-val" style="color:var(--gold)">7.2mo</div>
+        <div class="rv-kpi-sub">Break-even on investment</div>
+      </div>
+      <div class="rv-kpi">
+        <div class="rv-kpi-lbl">Yr 1 net value</div>
+        <div class="rv-kpi-val" style="color:#f87171">$355K</div>
+        <div class="rv-kpi-sub">Direct savings · year one</div>
+      </div>
+    </div>
+
+    <!-- Urgency -->
+    <div class="rv-section">
+      <div class="rv-section-head"><div class="rv-section-title">The case for urgency</div><div class="rv-section-line"></div></div>
+      <div class="urgency-card">
+        <div class="uc-eyebrow">⬤ Cost Bleed · Active now</div>
+        <div class="uc-text">Acme's US Finance team handles <strong>340 cross-border inquiries/month</strong> from Canada and the EU — regions where we have <strong>no local expert.</strong> At our 12% YoY headcount growth, this volume hits <strong>680+ queries/month by Q3.</strong> Current average response time: <strong>4 hours.</strong> Industry benchmark: under 30 minutes. Each week of inaction costs approximately <strong>$8,100 in avoidable labor.</strong></div>
+        <div class="uc-projection">
+          <span class="ucp-icon">📈</span>
+          <div class="ucp-text">At current trajectory: <strong>$420K in avoidable labor cost by year-end</strong> — before accounting for employee dissatisfaction and compliance exposure in EU jurisdictions under the new AI Act.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Investment case -->
+    <div class="rv-section">
+      <div class="rv-section-head"><div class="rv-section-title">Solution overview</div><div class="rv-section-line"></div></div>
+      <div class="inv-card">
+        <div class="inv-card-head">
+          <div class="ich-top">
+            <div>
+              <div class="ich-badge-row">
+                <span class="ich-badge ich-invest">✦ Invest now</span>
+                <span class="ich-badge ich-bleed">⬤ Cost Bleed</span>
+                <span class="ich-badge" style="background:var(--w06);color:var(--w55)">Finance</span>
+              </div>
+              <div style="height:10px"></div>
+              <div class="ich-title">Payroll Support Automation</div>
+              <div class="ich-desc">AI agent handling <strong>payroll inquiries across US, Canada, and EU</strong> using a RAG pipeline over SharePoint KB and regional tax databases. Reduces 4-hour average response to <strong>under 5 minutes.</strong> Achieves <strong>70% deflection rate</strong> — the remaining 30% routed to human SMEs within 15-minute SLA. Multi-lingual, multi-jurisdictional, compliant.</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;padding-left:20px">
+              <div class="ich-score" style="color:var(--green)">95</div>
+              <div class="ich-score-lbl">Confidence<br>score / 100</div>
+            </div>
+          </div>
+        </div>
+        <div class="inv-card-metrics">
+          <div class="icm-cell">
+            <div class="icm-val" style="color:var(--green)">$355K</div>
+            <div class="icm-lbl">Yr 1 savings</div>
+          </div>
+          <div class="icm-cell">
+            <div class="icm-val" style="color:var(--cyan)">70%</div>
+            <div class="icm-lbl">Deflection rate</div>
+          </div>
+          <div class="icm-cell">
+            <div class="icm-val" style="color:var(--gold)">7.2mo</div>
+            <div class="icm-lbl">Payback</div>
+          </div>
+          <div class="icm-cell">
+            <div class="icm-val" style="color:var(--w80)">95%</div>
+            <div class="icm-lbl">Target accuracy</div>
+          </div>
+        </div>
+        <div class="wf-chain">
+          <div class="wf-node">📨 Inquiry event</div><span class="wf-arr">→</span>
+          <div class="wf-node">🔍 KB retrieval</div><span class="wf-arr">→</span>
+          <div class="wf-node">🤖 Payroll agent</div><span class="wf-arr">→</span>
+          <div class="wf-node">🛡️ Guardrail check</div><span class="wf-arr">→</span>
+          <div class="wf-node">💬 Respond / escalate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financial model -->
+    <div class="rv-section">
+      <div class="rv-section-head"><div class="rv-section-title">3-year financial model</div><div class="rv-section-line"></div></div>
+      <div style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">
+        <table class="fin-table">
+          <thead>
+            <tr>
+              <th>Line item</th><th>Year 1</th><th>Year 2</th><th>Year 3</th><th>3-yr total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="strong">Gross savings</td><td class="highlight">$1,280K</td><td class="highlight">$1,620K</td><td class="highlight">$2,040K</td><td class="highlight">$4,940K</td></tr>
+            <tr><td style="padding-left:28px;font-size:11px;color:var(--w30)">Labor cost avoidance</td><td>$640K</td><td>$810K</td><td>$1,020K</td><td>$2,470K</td></tr>
+            <tr><td style="padding-left:28px;font-size:11px;color:var(--w30)">Productivity gains</td><td>$380K</td><td>$480K</td><td>$600K</td><td>$1,460K</td></tr>
+            <tr><td style="padding-left:28px;font-size:11px;color:var(--w30)">Error reduction</td><td>$260K</td><td>$330K</td><td>$420K</td><td>$1,010K</td></tr>
+            <tr><td class="strong" style="color:var(--red)">Total costs</td><td style="color:var(--red);font-weight:700">($924K)</td><td style="color:var(--red);font-weight:700">($345K)</td><td style="color:var(--red);font-weight:700">($365K)</td><td style="color:var(--red);font-weight:700">($1,634K)</td></tr>
+            <tr class="total"><td>Net value</td><td>$356K</td><td>$1,275K</td><td>$1,675K</td><td>$3,306K</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <span class="badge" style="background:rgba(74,222,128,.1);color:#4ade80">NPV $4.8M @ 12%</span>
+        <span class="badge" style="background:rgba(32,206,254,.1);color:var(--cyan)">IRR 127%</span>
+        <span class="badge" style="background:var(--gold-bg);color:var(--gold)">Payback 7.2 months</span>
+        <span class="badge" style="background:var(--w06);color:var(--w30)">Investment $1.24M year 1</span>
+      </div>
+    </div>
+
+    <!-- Research -->
+    <div class="rv-section">
+      <div class="rv-section-head"><div class="rv-section-title">Research citations</div><div class="rv-section-line"></div></div>
+      <div class="cite-list">
+        <div class="cite-item">
+          <div class="ci-source">Forrester · Total Economic Impact Study · Sep 2024</div>
+          <div class="ci-text">Payroll support automation delivers average <strong>$355K year-one savings</strong> for 500–2,000 employee organizations operating across multiple regions, primarily through labor cost avoidance and SLA compliance improvement.</div>
+          <div class="ci-bar-row"><div class="ci-bar-track"><div class="ci-bar-fill" style="--w:97%;width:97%"></div></div><div class="ci-pct">97% relevant</div></div>
+        </div>
+        <div class="cite-item">
+          <div class="ci-source">McKinsey Digital · Jan 2025</div>
+          <div class="ci-text">Multi-region organizations achieve <strong>4.2× ROI</strong> from back-office AI vs 3.5× for single-region, due to compliance automation uplift. Median payback period: 7–9 months for Finance function automation.</div>
+          <div class="ci-bar-row"><div class="ci-bar-track"><div class="ci-bar-fill" style="--w:94%;width:94%;animation-delay:.1s"></div></div><div class="ci-pct">94% relevant</div></div>
+        </div>
+        <div class="cite-item">
+          <div class="ci-source">Gartner Research · Dec 2024</div>
+          <div class="ci-text"><strong>68 organizations</strong> matching Acme's profile deployed payroll automation this quarter — up from 50 last quarter. Adoption velocity ▲38%. Organizations that wait 12+ months face a significant first-mover disadvantage in talent and cost arbitrage.</div>
+          <div class="ci-bar-row"><div class="ci-bar-track"><div class="ci-bar-fill" style="--w:91%;width:91%;animation-delay:.2s"></div></div><div class="ci-pct">91% relevant</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vote panel -->
+    <div class="vote-panel" id="votePanel">
+      <div class="vp-head">
+        <div class="vp-eyebrow"><span class="vp-eyebrow-dot"></span>Stakeholder voting · open until Apr 12</div>
+        <div class="vp-title">Cast your vote on this investment.</div>
+        <div class="vp-sub">Your decision is confidential. Navin Peiris will see the aggregate result, not individual attribution unless you choose to comment.</div>
+      </div>
+
+      <!-- Tally -->
+      <div class="vp-tally">
+        <div class="vt-row">
+          <span class="vt-lbl" style="color:#4ade80">Approve</span>
+          <div class="vt-track"><div class="vt-fill" id="tallApprove" style="--w:40%;width:40%;background:#4ade80"></div></div>
+          <span class="vt-count" style="color:#4ade80" id="tallApproveNum">2</span>
+          <span class="vt-names">Sarah Chen, Marcus T.</span>
+        </div>
+        <div class="vt-row">
+          <span class="vt-lbl" style="color:var(--amber)">Conditional</span>
+          <div class="vt-track"><div class="vt-fill" id="tallCond" style="--w:20%;width:20%;background:var(--amber)"></div></div>
+          <span class="vt-count" style="color:var(--amber)">1</span>
+          <span class="vt-names">Lisa Park</span>
+        </div>
+        <div class="vt-row">
+          <span class="vt-lbl" style="color:var(--w30)">Pending</span>
+          <div class="vt-track"><div class="vt-fill" style="--w:40%;width:40%;background:var(--w12)"></div></div>
+          <span class="vt-count" style="color:var(--w30)">2</span>
+          <span class="vt-names" id="pendingNames">You + James R.</span>
+        </div>
+      </div>
+
+      <!-- Existing votes -->
+      <div class="votes-grid" id="votesGrid">
+        <div class="vote-row-item">
+          <div class="vri-avatar" style="background:#0143FF">SC</div>
+          <div class="vri-info"><div class="vri-name">Sarah Chen</div><div class="vri-role">CFO · Finance</div></div>
+          <span class="vri-vote vote-approve">✓ Approved</span>
+        </div>
+        <div class="vote-row-item">
+          <div class="vri-avatar" style="background:#7C3AED">MT</div>
+          <div class="vri-info"><div class="vri-name">Marcus Thornton</div><div class="vri-role">AI Engineering Lead</div></div>
+          <span class="vri-vote vote-approve">✓ Approved</span>
+        </div>
+        <div class="vote-row-item">
+          <div class="vri-avatar" style="background:#0D9668">LP</div>
+          <div class="vri-info"><div class="vri-name">Lisa Park</div><div class="vri-role">CLO · Legal</div></div>
+          <span class="vri-vote vote-cond">⚠ Conditional</span>
+        </div>
+        <div class="vote-row-item">
+          <div class="vri-avatar" style="background:#D97706">JR</div>
+          <div class="vri-info"><div class="vri-name">James Rodriguez</div><div class="vri-role">VP Operations</div></div>
+          <span class="vri-vote vote-pending">⌛ Pending</span>
+        </div>
+      </div>
+
+      <!-- Cast vote -->
+      <div class="vp-cast" id="castVoteSection">
+        <div class="vpc-label">Your vote</div>
+        <div class="vote-options">
+          <div class="vote-opt" onclick="selectVote('approve',this)">
+            <span class="vo-icon">✓</span>
+            <div class="vo-label" style="color:#4ade80">Approve</div>
+            <div class="vo-sub">Ready to invest</div>
+          </div>
+          <div class="vote-opt" onclick="selectVote('cond',this)">
+            <span class="vo-icon">⚠</span>
+            <div class="vo-label" style="color:#fbbf24">Conditional</div>
+            <div class="vo-sub">Approve with conditions</div>
+          </div>
+          <div class="vote-opt" onclick="selectVote('decline',this)">
+            <span class="vo-icon">✕</span>
+            <div class="vo-label" style="color:#f87171">Decline</div>
+            <div class="vo-sub">Not yet / more info</div>
+          </div>
+        </div>
+        <textarea class="vote-comment" id="voteComment" placeholder="Add your reasoning or conditions (optional)..."></textarea>
+        <button class="vote-submit" id="voteSubmitBtn" disabled onclick="submitVote()">
+          Submit vote →
+        </button>
+      </div>
+
+      <!-- Vote success -->
+      <div class="vote-success" id="voteSuccess">
+        <div style="width:52px;height:52px;border-radius:14px;background:rgba(13,150,104,.15);border:2px solid rgba(13,150,104,.25);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 14px;animation:checkPop .4s var(--spring) both">✓</div>
+        <div style="font-size:18px;font-weight:900;color:var(--t1);margin-bottom:6px;font-family:var(--serif)">Vote recorded.</div>
+        <div style="font-size:13px;color:var(--t3);line-height:1.55" id="voteSuccessMsg">Navin Peiris has been notified. Thank you for your input.</div>
+      </div>
+    </div>
+
+    <!-- Biotale upsell -->
+    <div class="rv-upsell">
+      <div class="ru-left">
+        <div class="ru-eyebrow">Powered by Biotale</div>
+        <div class="ru-title">Want briefings like this for your team's AI decisions?</div>
+        <div class="ru-sub">Biotale generates board-ready investment cases — with McKinsey citations, live peer data, and stakeholder voting — in under 10 minutes.</div>
+        <div class="ru-price">$10/month · 14-day free trial · No card required</div>
+      </div>
+      <button class="ru-btn" onclick="window.location.href='landing.html'">Try Biotale free →</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   VIEW SWITCHER
+═══════════════════════════════════════ */
+function showView(v) {
+  document.querySelectorAll('.vt-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.vt-btn')[v==='sender'?0:1].classList.add('active');
+  document.getElementById('senderView').style.display = v==='sender' ? 'block' : 'none';
+  document.getElementById('recipientView').style.display = v==='recipient' ? 'block' : 'none';
+  window.scrollTo(0,0);
+}
+
+/* ═══════════════════════════════════════
+   DRAWER
+═══════════════════════════════════════ */
+const selectedReviewers = new Set();
+
+function openDrawer() {
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('shareDrawer').classList.add('open');
+}
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('shareDrawer').classList.remove('open');
+  setTimeout(() => {
+    document.getElementById('sendSuccess').classList.remove('show');
+    document.getElementById('sendForm').style.display = 'block';
+    document.getElementById('drawerBody').style.display = 'block';
+  }, 400);
+}
+
+function toggleReviewer(row) {
+  const name = row.dataset.name;
+  row.classList.toggle('selected');
+  if(row.classList.contains('selected')) selectedReviewers.add(name);
+  else selectedReviewers.delete(name);
+  const n = selectedReviewers.size;
+  document.getElementById('selCount').textContent = n + ' selected';
+  document.getElementById('sendCount').textContent = n;
+  document.getElementById('sendBtnText').innerHTML = `Send to <span id="sendCount">${n}</span> reviewer${n===1?'':'s'}`;
+  document.getElementById('sendBtn').disabled = n === 0;
+}
+
+function setScope(el) {
+  document.querySelectorAll('.scope-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function sendReview() {
+  if(selectedReviewers.size === 0) return;
+  const btn = document.getElementById('sendBtn');
+  btn.textContent = 'Sending...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    document.getElementById('sendForm').style.display = 'none';
+    document.getElementById('drawerBody').style.display = 'none';
+    const success = document.getElementById('sendSuccess');
+    success.classList.add('show');
+
+    const chips = document.getElementById('inviteChips');
+    chips.innerHTML = '';
+    const colors = {'Sarah Chen':'#0143FF','Marcus Thornton':'#7C3AED','Lisa Park':'#0D9668','James Rodriguez':'#D97706','Kim Lee':'#C8200E'};
+    selectedReviewers.forEach(name => {
+      const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2);
+      const color = colors[name] || '#0143FF';
+      chips.innerHTML += `<div class="invite-chip"><span class="ic-dot" style="background:${color}"></span>${name}</div>`;
+    });
+  }, 1200);
+}
+
+/* ═══════════════════════════════════════
+   VOTING
+═══════════════════════════════════════ */
+let selectedVote = null;
+
+function selectVote(type, el) {
+  document.querySelectorAll('.vote-opt').forEach(o => {
+    o.classList.remove('selected-approve','selected-cond','selected-decline');
+  });
+  el.classList.add('selected-' + type);
+  selectedVote = type;
+  document.getElementById('voteSubmitBtn').disabled = false;
+}
+
+function submitVote() {
+  const btn = document.getElementById('voteSubmitBtn');
+  const comment = document.getElementById('voteComment').value.trim();
+  btn.textContent = 'Recording your vote...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    document.getElementById('castVoteSection').style.display = 'none';
+
+    // Update tally
+    if(selectedVote === 'approve') {
+      document.getElementById('tallApprove').style.width = '60%';
+      document.getElementById('tallApproveNum').textContent = '3';
+      document.getElementById('pendingNames').textContent = 'James R.';
+    } else if(selectedVote === 'cond') {
+      document.getElementById('tallCond').style.width = '40%';
+      document.getElementById('pendingNames').textContent = 'James R.';
+    }
+
+    // Add your row to grid
+    const grid = document.getElementById('votesGrid');
+    const row = document.createElement('div');
+    row.className = 'vote-row-item';
+    row.style.animation = 'fadeUp .4s ease both';
+    const voteLabel = selectedVote === 'approve' ? '✓ Approved' : selectedVote === 'cond' ? '⚠ Conditional' : '✕ Declined';
+    const voteClass = selectedVote === 'approve' ? 'vote-approve' : selectedVote === 'cond' ? 'vote-cond' : '';
+    row.innerHTML = `
+      <div class="vri-avatar" style="background:linear-gradient(135deg,#0143FF,#20CEFE)">You</div>
+      <div class="vri-info"><div class="vri-name">You (CFO)</div><div class="vri-role">${comment ? '"' + comment.substring(0,60) + (comment.length>60?'…':'') + '"' : 'No comment added'}</div></div>
+      <span class="vri-vote ${voteClass}">${voteLabel}</span>`;
+    grid.appendChild(row);
+
+    const msgs = {
+      approve: 'Your Approve vote has been recorded. Navin Peiris has been notified.',
+      cond: 'Your Conditional vote has been recorded. Navin Peiris will see your conditions.',
+      decline: 'Your Decline vote has been recorded. Navin Peiris will be notified with your reasoning.'
+    };
+    document.getElementById('voteSuccessMsg').textContent = msgs[selectedVote];
+    document.getElementById('voteSuccess').classList.add('show');
+  }, 1000);
+}
+
+/* Keyboard shortcut */
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') closeDrawer();
+});
+</script>
+</body>
+</html>
