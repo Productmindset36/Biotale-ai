@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workbench — Biotale AI Lifecycle Manager</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F5F7;--white:#FFFFFF;--muted:#ECEEF2;--muted2:#F8F9FA;
+  --border:#E2E4EA;--border-l:#EDEEF2;
+  --blue:#0143FF;--blue-bg:#EBF0FF;--blue-dim:rgba(1,67,255,0.06);
+  --cyan:#20CEFE;
+  --green:#0D9668;--green-bg:#E8F5EF;
+  --amber:#D97706;--amber-bg:#FFF8EB;
+  --red:#DC2626;--red-bg:#FFF1F1;
+  --purple:#7C3AED;--purple-bg:#F3EEFF;
+  --gold:#C9A84C;--gold-bg:rgba(201,168,76,0.1);
+  --t1:#111827;--t2:#4B5563;--t3:#9CA3AF;--t4:#D1D5DB;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --serif:'Playfair Display',Georgia,serif;
+  --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --spring:cubic-bezier(0.34,1.56,0.64,1);
+  --sh-sm:0 1px 3px rgba(0,0,0,0.04);
+  --sh-md:0 4px 20px rgba(0,0,0,0.07);
+  --sh-lg:0 12px 48px rgba(0,0,0,0.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased;overflow:hidden}
+::selection{background:var(--blue-dim);color:var(--blue)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--t4);border-radius:2px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
+@keyframes unlockPop{0%{transform:scale(0) rotate(-15deg);opacity:0}60%{transform:scale(1.1) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+
+/* ═══ SHELL ═══ */
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh;overflow:hidden}
+
+/* ═══ TOPBAR ═══ */
+.topbar{background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:14px;z-index:10}
+.tb-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:-0.02em;color:var(--t1)}
+.tb-logo svg{width:20px;height:26px}
+.tb-sep{width:1px;height:26px;background:var(--border)}
+.tb-title{font-size:13px;font-weight:700;color:var(--t1)}
+.tb-phase{font-size:9px;font-weight:800;padding:3px 8px;border-radius:5px;letter-spacing:0.06em;text-transform:uppercase}
+.tb-phase.base{background:var(--muted);color:var(--t3)}
+.tb-phase.phase0{background:var(--blue-bg);color:var(--blue)}
+.tb-phase.phase1{background:var(--green-bg);color:var(--green)}
+.tb-right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.tb-btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--white);font-size:11px;font-weight:600;color:var(--t2);cursor:pointer;font-family:var(--sans);transition:all .15s}
+.tb-btn:hover{background:var(--muted);color:var(--t1)}
+.tb-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* Role Switcher */
+.role-switcher{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-left:auto}
+.role-btn{padding:6px 14px;font-size:10px;font-weight:700;color:var(--t3);background:var(--white);border:none;cursor:pointer;font-family:var(--sans);transition:all .15s;border-right:1px solid var(--border);letter-spacing:0.02em}
+.role-btn:last-child{border-right:none}
+.role-btn:hover{background:var(--muted2);color:var(--t1)}
+.role-btn.active[data-role="free"]{background:var(--muted);color:var(--t1);font-weight:800}
+.role-btn.active[data-role="paid"]{background:var(--blue-bg);color:var(--blue);font-weight:800}
+.role-btn.active[data-role="enterprise"]{background:var(--green-bg);color:var(--green);font-weight:800}
+
+/* ═══ BODY ═══ */
+.body{display:grid;grid-template-columns:220px 1fr;overflow:hidden}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{background:var(--white);border-right:1px solid var(--border-l);display:flex;flex-direction:column;padding:16px 10px;overflow-y:auto;gap:1px}
+.sb-section{margin-top:6px}
+.sb-label{font-size:9px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--t3);padding:10px 12px 5px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:500;color:var(--t2);transition:all .15s var(--ease);position:relative}
+.sb-item:hover{background:var(--muted2);color:var(--t1)}
+.sb-item.active{background:var(--blue-bg);color:var(--blue);font-weight:700}
+.sb-item .si{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-item.locked{color:var(--t4);cursor:default}
+.sb-item.locked:hover{background:transparent;color:var(--t4)}
+.sb-item.locked .si{opacity:.4}
+.sb-lock{font-size:10px;margin-left:auto;opacity:.5}
+.sb-item.locked .sb-lock{opacity:1;color:var(--t4)}
+.sb-item.next-unlock{border:1px dashed var(--blue);border-style:dashed;background:rgba(1,67,255,0.02)}
+.sb-item.next-unlock .sb-lock{color:var(--blue);opacity:1;animation:pulse 2s ease infinite}
+.sb-divider{height:1px;background:var(--border-l);margin:8px 4px}
+.sb-upgrade{margin:auto 6px 0;padding:14px;border-radius:10px;background:linear-gradient(135deg,#0143FF 0%,#20CEFE 100%);color:#fff;text-align:center;cursor:pointer;transition:all .2s}
+.sb-upgrade:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(1,67,255,0.3)}
+.sb-upgrade-title{font-size:12px;font-weight:800;margin-bottom:2px}
+.sb-upgrade-sub{font-size:9px;opacity:.75}
+
+/* ═══ MAIN PANEL ═══ */
+.main{display:flex;flex-direction:column;overflow:hidden}
+
+/* ═══ TABS ═══ */
+.tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--white);flex-shrink:0;padding:0 20px;overflow-x:auto}
+.tab-btn{padding:10px 16px;font-size:11px;font-weight:600;color:var(--t3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;font-family:var(--sans);display:flex;align-items:center;gap:5px}
+.tab-btn:hover{color:var(--t1)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-btn .tab-icon{font-size:12px}
+.tab-btn.locked{color:var(--t4);cursor:default}
+.tab-btn.locked:hover{color:var(--t4)}
+.tab-btn .lock-icon{font-size:9px;opacity:.6}
+
+/* ═══ CONTENT AREA ═══ */
+.content{flex:1;overflow-y:auto;padding:24px;animation:fadeUp .3s var(--ease)}
+.content-inner{max-width:1100px;margin:0 auto}
+
+/* ═══ SECTION CARDS ═══ */
+.section-title{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--t1);letter-spacing:-0.02em;margin-bottom:4px}
+.section-sub{font-size:12px;color:var(--t3);margin-bottom:20px}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{border-radius:12px;border:1px solid var(--border);background:var(--white);overflow:hidden;transition:all .2s var(--ease);cursor:pointer;animation:fadeUp .4s var(--ease) both}
+.card:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:var(--blue)}
+.card-accent{height:4px}
+.card-body{padding:16px}
+.card-title{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.card-desc{font-size:11px;color:var(--t2);line-height:1.55}
+.card-footer{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.card-chip{font-size:9px;font-weight:600;padding:3px 8px;border-radius:5px;background:var(--muted);color:var(--t2)}
+.card-chip.blue{background:var(--blue-bg);color:var(--blue)}
+.card-chip.green{background:var(--green-bg);color:var(--green)}
+.card-chip.amber{background:var(--amber-bg);color:var(--amber)}
+.card-chip.red{background:var(--red-bg);color:var(--red)}
+.card-chip.purple{background:var(--purple-bg);color:var(--purple)}
+
+/* ═══ EMPTY / LOCKED STATE ═══ */
+.locked-state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px;gap:12px;animation:fadeUp .5s var(--ease)}
+.ls-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--muted);color:var(--t3);margin-bottom:4px}
+.ls-title{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--t1)}
+.ls-body{font-size:13px;color:var(--t2);max-width:420px;line-height:1.6}
+.ls-cta{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:12px;border:none;cursor:pointer;margin-top:8px;font-family:var(--sans);transition:all .2s var(--ease)}
+.ls-cta:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(1,67,255,0.25)}
+.ls-cta.ghost{background:transparent;color:var(--t2);border:1px solid var(--border)}
+.ls-preview{margin-top:24px;border-radius:12px;overflow:hidden;filter:blur(3px);opacity:.5;pointer-events:none;max-width:600px;width:100%}
+
+/* ═══ KPI STRIP (inline) ═══ */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi-card{padding:14px 16px;border-radius:10px;background:var(--white);border:1px solid var(--border-l)}
+.kpi-card-label{font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.05em}
+.kpi-card-val{font-family:var(--mono);font-size:22px;font-weight:700;margin-top:2px;letter-spacing:-0.03em}
+.kpi-card-delta{font-size:10px;margin-top:2px}
+
+/* ═══ INVESTMENT MATRIX ═══ */
+.matrix{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--border);height:340px;margin-bottom:20px}
+.matrix-quad{background:var(--white);padding:16px;display:flex;flex-direction:column;position:relative}
+.matrix-quad-label{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
+.mq-dots{display:flex;flex-wrap:wrap;gap:6px}
+.mq-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff;cursor:pointer;transition:all .2s var(--ease)}
+.mq-dot:hover{transform:scale(1.15);box-shadow:var(--sh-md)}
+
+/* ═══ USE CASE LIST ═══ */
+.uc-list{display:flex;flex-direction:column;gap:8px}
+.uc-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;background:var(--white);border:1px solid var(--border-l);cursor:pointer;transition:all .2s var(--ease)}
+.uc-row:hover{border-color:var(--blue);box-shadow:var(--sh-sm)}
+.uc-badge{font-size:8px;font-weight:800;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.uc-title{font-size:12px;font-weight:600;color:var(--t1);flex:1}
+.uc-score{font-family:var(--mono);font-size:13px;font-weight:700}
+.uc-savings{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--green)}
+
+/* ═══ UPGRADE MODAL ═══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:16px;padding:32px;max-width:440px;width:90%;text-align:center;animation:unlockPop .4s var(--spring);box-shadow:var(--sh-lg)}
+.modal-icon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 16px}
+.modal-title{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:6px}
+.modal-body{font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:20px}
+.modal-cta{display:inline-flex;align-items:center;gap:6px;padding:12px 24px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:13px;border:none;cursor:pointer;font-family:var(--sans);transition:all .2s}
+.modal-cta:hover{background:#0035D4;transform:translateY(-1px)}
+.modal-dismiss{display:block;margin-top:12px;font-size:11px;color:var(--t3);cursor:pointer;border:none;background:none;font-family:var(--sans)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-logo">
+    <svg width="20" height="26" viewBox="0 0 31.72 40" fill="none"><g><path d="M31.72 19.98c-6.46-6.46-16.98-6.46-23.45 0l-5.85 5.85c-3.23 3.23-3.23 8.47 0 11.7 3.23 3.24 8.47 3.24 11.7 0l17.6-17.55z" fill="#0143FF"/><path d="M31.72 19.98c-6.46 6.47-16.98 6.47-23.45 0l-5.85-5.85c-3.23-3.23-3.23-8.47 0-11.7 3.23-3.24 8.47-3.24 11.7 0l17.6 17.55z" fill="#20CEFE"/><path d="M31.49 19.98c-6.38 6.28-16.63 6.28-23.02 0 6.39-6.28 16.64-6.28 23.02 0z" fill="#01FFFF" stroke="#01FFFF" stroke-width=".28"/></g></svg>
+    Biotale
+  </div>
+  <span class="tb-sep"></span>
+  <span class="tb-title">AI Lifecycle Workbench</span>
+  <span class="tb-phase" id="phaseBadge">Base</span>
+  <!-- Role Switcher -->
+  <div class="role-switcher" id="roleSwitcher">
+    <button class="role-btn active" data-role="free" onclick="switchRole('free',this)">Free</button>
+    <button class="role-btn" data-role="paid" onclick="switchRole('paid',this)">Paid</button>
+    <button class="role-btn" data-role="enterprise" onclick="switchRole('enterprise',this)">Enterprise</button>
+  </div>
+  <div class="tb-right">
+    <button class="tb-btn" onclick="window.location='dashboard.html'">← Dashboard</button>
+    <button class="tb-btn primary" id="phaseUpBtn" onclick="advancePhase()">Select a use case →</button>
+  </div>
+</div>
+
+<div class="body">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <!-- Plan -->
+  <div class="sb-section">
+    <div class="sb-label">Plan</div>
+    <div class="sb-item active" data-section="discover" onclick="navTo('discover',this)"><span class="si">🔍</span>Discover</div>
+    <div class="sb-item" data-section="research" onclick="navTo('research',this)"><span class="si">📚</span>Research</div>
+    <div class="sb-item" data-section="invest" onclick="navTo('invest',this)"><span class="si">💰</span>Invest</div>
+  </div>
+
+  <!-- AI Registry -->
+  <div class="sb-section">
+    <div class="sb-label">Intelligence</div>
+    <div class="sb-item" data-section="registry" data-lock="phase1" onclick="navTo('registry',this)"><span class="si">📋</span>AI Registry<span class="sb-lock" id="lockRegistry">🔒</span></div>
+  </div>
+
+  <div class="sb-divider"></div>
+
+  <!-- Design -->
+  <div class="sb-section">
+    <div class="sb-label">Design</div>
+    <div class="sb-item" data-section="adopt" data-lock="phase0" onclick="navTo('adopt',this)"><span class="si">🧩</span>Adopt<span class="sb-lock" id="lockAdopt">🔒</span></div>
+    <div class="sb-item" data-section="build" data-lock="phase0" onclick="navTo('build',this)"><span class="si">🏗️</span>Build<span class="sb-lock" id="lockBuild">🔒</span></div>
+    <div class="sb-item" data-section="context" data-lock="phase0" onclick="navTo('context',this)"><span class="si">🗄️</span>Context<span class="sb-lock" id="lockContext">🔒</span></div>
+    <div class="sb-item" data-section="govern" data-lock="phase0" onclick="navTo('govern',this)"><span class="si">🛡️</span>Govern<span class="sb-lock" id="lockGovern">🔒</span></div>
+  </div>
+
+  <div class="sb-divider"></div>
+
+  <!-- Execute -->
+  <div class="sb-section">
+    <div class="sb-label">Execute</div>
+    <div class="sb-item" data-section="prototype" data-lock="phase1" onclick="navTo('prototype',this)"><span class="si">⚡</span>Prototype<span class="sb-lock" id="lockPrototype">🔒</span></div>
+    <div class="sb-item" data-section="solution" data-lock="phase1" onclick="navTo('solution',this)"><span class="si">🚀</span>Solution<span class="sb-lock" id="lockSolution">🔒</span></div>
+  </div>
+
+  <!-- Upgrade CTA -->
+  <div class="sb-upgrade" id="upgradeCta" onclick="showUpgradeModal()">
+    <div class="sb-upgrade-title">Unlock Design & Execute</div>
+    <div class="sb-upgrade-sub">Connect data sources to unlock →</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- TAB BAR -->
+<div class="tab-bar" id="tabBar"></div>
+
+<!-- CONTENT -->
+<div class="content" id="content"></div>
+
+</div><!-- /main -->
+</div><!-- /body -->
+</div><!-- /app -->
+
+<!-- UPGRADE MODAL -->
+<div class="modal-overlay" id="upgradeModal">
+  <div class="modal">
+    <div class="modal-icon" id="modalIcon">🔒</div>
+    <div class="modal-title" id="modalTitle">Unlock the full workbench</div>
+    <div class="modal-body" id="modalBody">
+      You've planned the use case and proved the ROI. Now connect your internal data sources to start building — adopt models, set guardrails, and deploy to production.
+    </div>
+    <button class="modal-cta" id="modalCta" onclick="handleUpgrade()">Connect data sources →</button>
+    <button class="modal-dismiss" onclick="closeModal()">Maybe later</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   STATE MACHINE
+   base → phase0 (UC selected) → phase1 (sources connected)
+═══════════════════════════════════════ */
+let currentPhase = 'base';
+let currentSection = 'discover';
+let currentTab = 'trending';
+
+// All tabs always visible — lock state determined by phase
+const ALL_TABS = ['trending','uc-registry','invest-matrix','selected-uc','orchestrate','share'];
+
+const TAB_LOCK_PHASE = {
+  'uc-registry': 'phase1',
+  'selected-uc': 'phase0',
+  'orchestrate': 'phase0',
+  'share': 'phase0',
+};
+
+// Role → Phase mapping
+const ROLE_TO_PHASE = {
+  free: 'base',
+  paid: 'phase0',
+  enterprise: 'phase1',
+};
+let currentRole = 'free';
+
+const TAB_META = {
+  'trending':      { icon:'📡', label:'Trending', section:'discover' },
+  'invest-matrix': { icon:'📊', label:'Investment Matrix', section:'invest' },
+  'selected-uc':   { icon:'🎯', label:'Selected Use Case', section:'discover' },
+  'orchestrate':   { icon:'⚙️', label:'Orchestrate', section:'build' },
+  'share':         { icon:'🤝', label:'Share / Collaborate', section:'discover' },
+  'uc-registry':   { icon:'📋', label:'Use Case Registry', section:'registry' },
+};
+
+const LOCK_REQUIREMENTS = {
+  phase0: 'Select a use case from the Plan phase to unlock Design tools.',
+  phase1: 'Connect at least one internal data source to unlock Execute tools.',
+};
+
+const SAMPLE_UCS = [
+  { title:'KYC onboarding automation', urgency:'bleed', urgencyLabel:'Cost Bleed', score:97, savings:'$2.8M', color:'var(--red)' },
+  { title:'AML transaction monitoring', urgency:'risk', urgencyLabel:'Double-Sided Risk', score:95, savings:'$3.2M', color:'var(--purple)' },
+  { title:'Shadow IT eradication', urgency:'lag', urgencyLabel:'Falling Behind', score:91, savings:'$1.8M', color:'var(--blue)' },
+  { title:'Process mining compliance', urgency:'ceil', urgencyLabel:'Ops Ceiling', score:89, savings:'$950K', color:'var(--amber)' },
+  { title:'Digital twin simulation', urgency:'moon', urgencyLabel:'Moonshot', score:84, savings:'$1.2M', color:'var(--gold)' },
+];
+
+const URGENCY_COLORS = {
+  bleed:'var(--red)', lag:'var(--blue)', risk:'var(--purple)', ceil:'var(--amber)', moon:'var(--gold)',
+};
+const URGENCY_BG = {
+  bleed:'var(--red-bg)', lag:'var(--blue-bg)', risk:'var(--purple-bg)', ceil:'var(--amber-bg)', moon:'var(--gold-bg)',
+};
+
+/* ═══ PHASE MANAGEMENT ═══ */
+function setPhase(phase) {
+  currentPhase = phase;
+  updateSidebar();
+  renderTabBar();
+  renderContent();
+  updateTopbar();
+}
+
+function advancePhase() {
+  if (currentPhase === 'base') setPhase('phase0');
+  else if (currentPhase === 'phase0') setPhase('phase1');
+}
+
+function updateTopbar() {
+  const badge = document.getElementById('phaseBadge');
+  const btn = document.getElementById('phaseUpBtn');
+  badge.className = 'tb-phase ' + currentPhase;
+  const labels = {
+    base: 'Free',
+    phase0: 'Paid',
+    phase1: 'Enterprise',
+  };
+  badge.textContent = labels[currentPhase] || 'Free';
+  if (currentPhase === 'base') {
+    btn.textContent = 'Upgrade to Paid →';
+    btn.style.display = '';
+  } else if (currentPhase === 'phase0') {
+    btn.textContent = 'Upgrade to Enterprise →';
+    btn.style.display = '';
+  } else {
+    btn.style.display = 'none';
+  }
+  // Sync the role switcher buttons
+  document.querySelectorAll('.role-btn').forEach(b => {
+    b.classList.toggle('active', ROLE_TO_PHASE[b.dataset.role] === currentPhase);
+  });
+}
+
+/* ═══ SIDEBAR ═══ */
+function updateSidebar() {
+  document.querySelectorAll('.sb-item[data-lock]').forEach(item => {
+    const req = item.dataset.lock;
+    const unlocked = (req === 'phase0' && (currentPhase === 'phase0' || currentPhase === 'phase1'))
+                  || (req === 'phase1' && currentPhase === 'phase1');
+    item.classList.toggle('locked', !unlocked);
+    item.classList.remove('next-unlock');
+    const lock = item.querySelector('.sb-lock');
+    if (lock) lock.textContent = unlocked ? '' : '🔒';
+  });
+  // Highlight next unlock
+  if (currentPhase === 'base') {
+    const adopt = document.querySelector('[data-section="adopt"]');
+    if (adopt) adopt.classList.add('next-unlock');
+  } else if (currentPhase === 'phase0') {
+    const proto = document.querySelector('[data-section="prototype"]');
+    if (proto) proto.classList.add('next-unlock');
+  }
+  // Show/hide upgrade CTA
+  document.getElementById('upgradeCta').style.display = currentPhase === 'phase1' ? 'none' : '';
+}
+
+function navTo(section, el) {
+  const item = el || document.querySelector(`[data-section="${section}"]`);
+  if (!item) return;
+  if (item.classList.contains('locked')) {
+    const req = item.dataset.lock;
+    showUpgradeModal(
+      section,
+      `Unlock "${item.textContent.trim().replace('🔒','')}"`,
+      LOCK_REQUIREMENTS[req] || 'Upgrade to access this feature.'
+    );
+    return;
+  }
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
+  item.classList.add('active');
+  currentSection = section;
+  renderContent();
+}
+
+/* ═══ TAB BAR ═══ */
+function isTabUnlocked(id) {
+  const req = TAB_LOCK_PHASE[id];
+  if (!req) return true;
+  if (req === 'phase0') return currentPhase === 'phase0' || currentPhase === 'phase1';
+  if (req === 'phase1') return currentPhase === 'phase1';
+  return true;
+}
+
+function renderTabBar() {
+  const bar = document.getElementById('tabBar');
+  bar.innerHTML = '';
+  ALL_TABS.forEach(id => {
+    const meta = TAB_META[id];
+    const unlocked = isTabUnlocked(id);
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (id === currentTab && unlocked ? ' active' : '') + (unlocked ? '' : ' locked');
+    btn.innerHTML = `<span class="tab-icon">${meta.icon}</span>${meta.label}${unlocked ? '' : '<span class="lock-icon">🔒</span>'}`;
+    if (unlocked) {
+      btn.onclick = () => { currentTab = id; renderTabBar(); renderContent(); };
+    } else {
+      btn.onclick = () => {
+        const req = TAB_LOCK_PHASE[id];
+        showUpgradeModal(id, `Unlock "${meta.label}"`, LOCK_REQUIREMENTS[req] || 'Upgrade to access this feature.');
+      };
+    }
+    bar.appendChild(btn);
+  });
+  if (!isTabUnlocked(currentTab)) {
+    currentTab = ALL_TABS.find(t => isTabUnlocked(t)) || 'trending';
+    renderTabBar();
+  }
+}
+
+function switchRole(role, el) {
+  currentRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  setPhase(ROLE_TO_PHASE[role] || 'base');
+}
+
+/* ═══ CONTENT RENDERING ═══ */
+function renderContent() {
+  const el = document.getElementById('content');
+  const renderers = {
+    'trending': renderTrending,
+    'invest-matrix': renderInvestMatrix,
+    'selected-uc': renderSelectedUC,
+    'orchestrate': renderOrchestrate,
+    'share': renderShare,
+    'uc-registry': renderUCRegistry,
+  };
+  const fn = renderers[currentTab];
+  if (fn) {
+    el.innerHTML = '<div class="content-inner"></div>';
+    fn(el.querySelector('.content-inner'));
+  }
+}
+
+/* ═══ TRENDING ═══ */
+function renderTrending(el) {
+  el.innerHTML = `
+    <div class="section-title">Trending AI Use Cases</div>
+    <div class="section-sub">High-ROI use cases gaining traction in your industry this quarter</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-card-label">Trending UCs</div><div class="kpi-card-val" style="color:var(--blue)">24</div><div class="kpi-card-delta" style="color:var(--green)">▲ 6 new this month</div></div>
+      <div class="kpi-card"><div class="kpi-card-label">Avg ROI</div><div class="kpi-card-val" style="color:var(--green)">142%</div><div class="kpi-card-delta" style="color:var(--t3)">Across deployed cases</div></div>
+      <div class="kpi-card"><div class="kpi-card-label">Peers Adopting</div><div class="kpi-card-val" style="color:var(--purple)">68</div><div class="kpi-card-delta" style="color:var(--green)">▲ 38% QoQ</div></div>
+      <div class="kpi-card"><div class="kpi-card-label">Avg Payback</div><div class="kpi-card-val" style="color:var(--amber)">8.2mo</div><div class="kpi-card-delta" style="color:var(--t3)">Financial services</div></div>
+    </div>
+    <div class="card-grid">
+      ${SAMPLE_UCS.map((uc,i) => `
+        <div class="card" style="animation-delay:${i*0.06}s" onclick="${currentPhase==='base'?"setPhase('phase0')":""}">
+          <div class="card-accent" style="background:${URGENCY_COLORS[uc.urgency]}"></div>
+          <div class="card-body">
+            <div class="card-title">${uc.title}</div>
+            <div class="card-desc">Click to ${currentPhase==='base'?'select this use case and unlock Design tools':'view details and start building'}.</div>
+            <div class="card-footer">
+              <span class="card-chip" style="background:${URGENCY_BG[uc.urgency]};color:${URGENCY_COLORS[uc.urgency]}">⬤ ${uc.urgencyLabel}</span>
+              <span class="card-chip green">${uc.savings}/yr</span>
+              <span class="card-chip">Score: ${uc.score}</span>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+/* ═══ INVESTMENT MATRIX ═══ */
+function renderInvestMatrix(el) {
+  el.innerHTML = `
+    <div class="section-title">Investment Matrix</div>
+    <div class="section-sub">Map use cases by value vs confidence to prioritize your AI portfolio</div>
+    <div class="matrix">
+      <div class="matrix-quad" style="border-bottom:1px solid var(--border-l);border-right:1px solid var(--border-l)">
+        <div class="matrix-quad-label">✦ Invest (High value · High confidence)</div>
+        <div class="mq-dots">
+          ${SAMPLE_UCS.filter(u=>['bleed','lag','risk'].includes(u.urgency)).map(u=>`<div class="mq-dot" style="background:${URGENCY_COLORS[u.urgency]}" title="${u.title}">${u.score}</div>`).join('')}
+        </div>
+      </div>
+      <div class="matrix-quad" style="border-bottom:1px solid var(--border-l)">
+        <div class="matrix-quad-label">🚀 Moonshot (High value · Low confidence)</div>
+        <div class="mq-dots">
+          ${SAMPLE_UCS.filter(u=>u.urgency==='moon').map(u=>`<div class="mq-dot" style="background:${URGENCY_COLORS[u.urgency]}" title="${u.title}">${u.score}</div>`).join('')}
+        </div>
+      </div>
+      <div class="matrix-quad" style="border-right:1px solid var(--border-l)">
+        <div class="matrix-quad-label">▶ Harvest (Quick wins)</div>
+        <div class="mq-dots">
+          ${SAMPLE_UCS.filter(u=>u.urgency==='ceil').map(u=>`<div class="mq-dot" style="background:${URGENCY_COLORS[u.urgency]}" title="${u.title}">${u.score}</div>`).join('')}
+        </div>
+      </div>
+      <div class="matrix-quad">
+        <div class="matrix-quad-label">⏸ Hold (Deprioritize)</div>
+        <div class="mq-dots"></div>
+      </div>
+    </div>`;
+}
+
+/* ═══ SELECTED USE CASE ═══ */
+function renderSelectedUC(el) {
+  const uc = SAMPLE_UCS[0];
+  el.innerHTML = `
+    <div class="section-title">${uc.title}</div>
+    <div class="section-sub">Active use case · Phase ${currentPhase === 'phase1' ? '1 — sources connected' : '0 — planning'}</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-card-label">Yr 1 Savings</div><div class="kpi-card-val" style="color:var(--green)">${uc.savings}</div></div>
+      <div class="kpi-card"><div class="kpi-card-label">Confidence</div><div class="kpi-card-val" style="color:var(--blue)">${uc.score}/100</div></div>
+      <div class="kpi-card"><div class="kpi-card-label">Urgency</div><div class="kpi-card-val" style="color:${URGENCY_COLORS[uc.urgency]}">${uc.urgencyLabel}</div></div>
+      <div class="kpi-card"><div class="kpi-card-label">Status</div><div class="kpi-card-val" style="color:var(--amber)">${currentPhase === 'phase1' ? 'Building' : 'Planning'}</div></div>
+    </div>
+    <div class="card-grid">
+      <div class="card" onclick="window.location='aris-workbench.html'">
+        <div class="card-accent" style="background:var(--blue)"></div>
+        <div class="card-body">
+          <div class="card-title">📐 Process Model (BPMN)</div>
+          <div class="card-desc">View the as-is BPMN process model with swim lanes, bottleneck analysis, and conformance checks.</div>
+          <div class="card-footer"><span class="card-chip blue">Open Process Builder →</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-accent" style="background:var(--green)"></div>
+        <div class="card-body">
+          <div class="card-title">💰 Investment Case</div>
+          <div class="card-desc">Board-ready financial model with NPV, IRR, payback analysis, and stakeholder voting.</div>
+          <div class="card-footer"><span class="card-chip green">View Case →</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-accent" style="background:var(--purple)"></div>
+        <div class="card-body">
+          <div class="card-title">📡 Research & Signals</div>
+          <div class="card-desc">McKinsey, Gartner, and Forrester research signals matched to this use case with peer adoption data.</div>
+          <div class="card-footer"><span class="card-chip purple">3 signals matched</span></div>
+        </div>
+      </div>
+      <div class="card" ${currentPhase!=='phase1'?'style="opacity:.5;pointer-events:none"':''}>
+        <div class="card-accent" style="background:var(--amber)"></div>
+        <div class="card-body">
+          <div class="card-title">⚡ Prototype Sandbox</div>
+          <div class="card-desc">${currentPhase==='phase1'?'Test prompt chains, agents, and outputs in a sandboxed environment before deployment.':'Connect data sources to unlock prototyping.'}</div>
+          <div class="card-footer"><span class="card-chip ${currentPhase==='phase1'?'amber':''}">
+            ${currentPhase==='phase1'?'Launch Sandbox →':'🔒 Phase 1 required'}</span></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ═══ ORCHESTRATE ═══ */
+function renderOrchestrate(el) {
+  el.innerHTML = `
+    <div class="section-title">Orchestrate</div>
+    <div class="section-sub">Map the workflow architecture for your AI use case</div>
+    <div class="card-grid">
+      <div class="card" onclick="window.location='aris-workbench.html'" style="grid-column:span 2">
+        <div class="card-accent" style="background:var(--blue)"></div>
+        <div class="card-body" style="padding:24px;text-align:center">
+          <div style="font-size:36px;margin-bottom:12px">📐</div>
+          <div class="card-title" style="font-size:16px">Open Process Builder</div>
+          <div class="card-desc" style="max-width:400px;margin:8px auto 0">Design and analyze your BPMN process model with swim lanes, activity metrics, conformance checking, and bottleneck detection.</div>
+          <div class="card-footer" style="justify-content:center;margin-top:16px">
+            <span class="card-chip blue" style="font-size:11px;padding:6px 14px">Launch BPMN Editor →</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ═══ SHARE ═══ */
+function renderShare(el) {
+  el.innerHTML = `
+    <div class="section-title">Share & Collaborate</div>
+    <div class="section-sub">Invite stakeholders to review, vote, and co-own the AI investment case</div>
+    <div class="card-grid">
+      <div class="card" onclick="window.location='share.html'">
+        <div class="card-accent" style="background:var(--blue)"></div>
+        <div class="card-body">
+          <div class="card-title">📤 Send Investment Briefing</div>
+          <div class="card-desc">Share a board-ready AI investment case with your CFO and stakeholders for voting.</div>
+          <div class="card-footer"><span class="card-chip blue">Open Share Flow →</span></div>
+        </div>
+      </div>
+      <div class="card" onclick="window.location='investment-case.html'">
+        <div class="card-accent" style="background:var(--green)"></div>
+        <div class="card-body">
+          <div class="card-title">🗳️ Stakeholder Voting</div>
+          <div class="card-desc">Track approve / conditional / decline votes from reviewers across your organization.</div>
+          <div class="card-footer"><span class="card-chip green">View Votes →</span></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ═══ UC REGISTRY (Phase 1) ═══ */
+function renderUCRegistry(el) {
+  el.innerHTML = `
+    <div class="section-title">Use Case Registry</div>
+    <div class="section-sub">All approved, active, and historical AI use cases across your organization</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-card-label">Total UCs</div><div class="kpi-card-val" style="color:var(--blue)">${SAMPLE_UCS.length}</div></div>
+      <div class="kpi-card"><div class="kpi-card-label">In Production</div><div class="kpi-card-val" style="color:var(--green)">1</div></div>
+      <div class="kpi-card"><div class="kpi-card-label">Building</div><div class="kpi-card-val" style="color:var(--amber)">2</div></div>
+      <div class="kpi-card"><div class="kpi-card-label">Total NPV</div><div class="kpi-card-val" style="color:var(--green)">$14.5M</div></div>
+    </div>
+    <div class="uc-list">
+      ${SAMPLE_UCS.map((uc,i) => `
+        <div class="uc-row" style="animation:fadeUp .3s var(--ease) ${i*0.05}s both">
+          <span class="uc-badge" style="background:${URGENCY_BG[uc.urgency]};color:${URGENCY_COLORS[uc.urgency]}">⬤ ${uc.urgencyLabel}</span>
+          <span class="uc-title">${uc.title}</span>
+          <span class="uc-savings">${uc.savings}/yr</span>
+          <span class="uc-score" style="color:${uc.score>=95?'var(--green)':uc.score>=90?'var(--blue)':'var(--amber)'}">${uc.score}</span>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+/* ═══ UPGRADE MODAL ═══ */
+function showUpgradeModal(section, title, body) {
+  const isDesign = currentPhase === 'base';
+  document.getElementById('modalIcon').textContent = isDesign ? '✨' : '🔌';
+  document.getElementById('modalTitle').textContent = title || (isDesign ? 'Ready to design?' : 'Connect your data');
+  document.getElementById('modalBody').textContent = body || (isDesign
+    ? 'Select a use case from the Trending tab to unlock the Design phase — adopt models, set guardrails, and build your AI solution.'
+    : 'Connect at least one internal data source (CRM, database, cloud storage) to unlock the Execute phase — prototype and deploy to production.');
+  document.getElementById('modalCta').textContent = isDesign ? 'Pick a use case →' : 'Connect data sources →';
+  document.getElementById('upgradeModal').classList.add('open');
+}
+
+function handleUpgrade() {
+  closeModal();
+  advancePhase();
+}
+
+function closeModal() {
+  document.getElementById('upgradeModal').classList.remove('open');
+}
+
+/* ═══ INIT ═══ */
+setPhase('base');
+</script>
+</body>
+</html>

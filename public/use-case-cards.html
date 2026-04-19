@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Use Case Cards — Acme · Biotale</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── Tokens ─── */
+:root {
+  --bg:      #ECEEF5;
+  --white:   #FFFFFF;
+  --border:  #DDE0ED;
+  --border-l:#E8EAF3;
+  --surf:    #F4F5FA;
+
+  --blue:    #0143FF;
+  --blue-bg: #EBF0FF;
+  --cyan:    #20CEFE;
+
+  --ink:     #080C18;
+  --t1:      #111827;
+  --t2:      #374261;
+  --t3:      #7B8BAE;
+  --t4:      #B8C4DE;
+
+  /* Urgency palette */
+  --bleed:   #C8200E;   /* cost bleed   — deep red    */
+  --bleed-bg:#FFF1EF;
+  --bleed-mid:#7A1007;
+
+  --lag:     #0143FF;   /* falling behind — brand blue */
+  --lag-bg:  #EBF0FF;
+  --lag-mid: #001B8C;
+
+  --risk:    #C06B00;   /* compliance risk — amber    */
+  --risk-bg: #FFF5E6;
+  --risk-mid:#5A2F00;
+
+  --ceil:    #5B21B6;   /* ops ceiling — violet       */
+  --ceil-bg: #F0EAFF;
+  --ceil-mid:#2E0A6B;
+
+  --hem:     #086B3F;   /* talent hemorrhage — green  */
+  --hem-bg:  #E6F6EE;
+  --hem-mid: #023B1E;
+
+  --moon:    #C9A84C;   /* moonshot — gold            */
+  --moon-bg: rgba(201,168,76,0.1);
+
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans:  'DM Sans', system-ui, sans-serif;
+  --mono:  'JetBrains Mono', monospace;
+  --ease:  cubic-bezier(0.16,1,0.3,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--t1);
+  padding: 68px 28px 100px;
+  position: relative;
+}
+
+/* ─── Top Nav ─── */
+.topnav {
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:52px;
+  background:var(--white);border-bottom:1px solid var(--border-l);
+  display:flex;align-items:center;padding:0 20px;gap:16px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+.topnav-logo{display:flex;align-items:center;gap:8px;padding-right:16px;border-right:1px solid var(--border-l);cursor:pointer}
+.topnav-logo-text{font-size:14px;font-weight:800;letter-spacing:-0.2px}
+.topnav-links{display:flex;align-items:center;gap:4px;flex:1}
+.topnav-link{padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;color:var(--t3);cursor:pointer;transition:all 0.15s;text-decoration:none;border:1px solid transparent}
+.topnav-link:hover{color:var(--t1);background:var(--surf)}
+.topnav-link.active{color:var(--blue);background:var(--blue-bg);font-weight:700;border-color:rgba(1,67,255,0.1)}
+/* dot grid */
+body::before {
+  content:'';
+  position:fixed;inset:0;
+  background-image: radial-gradient(circle, rgba(1,67,255,0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events:none;z-index:0;
+}
+
+::selection{background:var(--blue-bg);color:var(--blue)}
+
+/* ─── Page header ─── */
+.pg-header {
+  max-width: 1080px;
+  margin: 0 auto 40px;
+  position:relative;z-index:1;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:32px;
+}
+.pg-header-left{}
+.pg-eyebrow {
+  font-size:10px;font-weight:800;
+  color:var(--blue);text-transform:uppercase;letter-spacing:2.5px;
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;
+}
+.pg-eyebrow span { display:block;width:20px;height:2px;background:var(--blue);border-radius:1px }
+.pg-title {
+  font-family:var(--serif);
+  font-size:clamp(28px,3.5vw,40px);
+  color:var(--ink);line-height:1.12;letter-spacing:-0.5px;
+}
+.pg-title em{font-style:italic;color:var(--blue)}
+.pg-sub {
+  font-size:13px;color:var(--t3);line-height:1.65;
+  max-width:480px;margin-top:10px;
+}
+.pg-sub strong{color:var(--t2);font-weight:600}
+
+/* filter strip */
+.pg-filters {
+  display:flex;align-items:center;gap:5px;flex-shrink:0;
+  padding:5px;border-radius:12px;
+  background:var(--white);border:1.5px solid var(--border-l);
+}
+.f-btn {
+  padding:6px 14px;border-radius:8px;border:none;
+  font-family:var(--sans);font-size:11px;font-weight:700;
+  color:var(--t3);background:transparent;cursor:pointer;transition:all .15s;
+}
+.f-btn:hover{color:var(--t2);background:var(--surf)}
+.f-btn.on{background:var(--blue);color:#fff}
+
+/* ─── Grid ─── */
+.grid {
+  max-width:1080px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;
+  position:relative;z-index:1;
+}
+
+/* ════════════════════════════════════════
+   CARD SHELL
+════════════════════════════════════════ */
+.card {
+  background:var(--white);
+  border-radius:18px;
+  border:1.5px solid var(--border-l);
+  overflow:hidden;
+  cursor:pointer;
+  display:flex;flex-direction:column;
+  transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .25s;
+  position:relative;
+  animation: riseIn .55s var(--ease) both;
+}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+.card:hover{ transform:translateY(-5px) }
+
+/* ════════════════════════════════════════
+   INSIGHT BAND — the revelation
+   This is the hero. Make it sting.
+════════════════════════════════════════ */
+.insight {
+  padding: 18px 20px 16px;
+  position:relative;
+  flex-shrink:0;
+}
+
+/* vertical accent bar left edge */
+.insight::before {
+  content:'';
+  position:absolute;
+  top:0;bottom:0;left:0;
+  width:3px;
+}
+
+/* urgency type label */
+.insight-type {
+  font-size:8.5px;font-weight:900;
+  text-transform:uppercase;letter-spacing:2px;
+  margin-bottom:8px;
+  display:flex;align-items:center;gap:7px;
+}
+.insight-type-dot {
+  width:5px;height:5px;border-radius:50%;
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* The revelation text itself */
+.insight-text {
+  font-size:13px;font-weight:500;
+  line-height:1.6;letter-spacing:-0.05px;
+}
+.insight-text strong {
+  font-weight:800;
+}
+
+/* The number callout — the thing that stops you */
+.insight-number {
+  display:inline-flex;align-items:baseline;gap:3px;
+  font-family:var(--mono);
+  font-size:11px;font-weight:700;
+  padding:1px 6px;border-radius:4px;
+  position:relative;top:-0.5px;
+  white-space:nowrap;
+}
+
+/* data provenance — makes it feel real */
+.insight-source {
+  font-size:10px;font-weight:600;
+  margin-top:9px;
+  display:flex;align-items:center;gap:5px;
+  opacity:0.55;
+}
+.insight-source svg{flex-shrink:0}
+
+/* ─── URGENCY VARIANTS ─── */
+
+/* Cost Bleed */
+.card--bleed .insight         { background:linear-gradient(135deg,#FFF4F3 0%,#FFFAF9 100%) }
+.card--bleed .insight::before { background:var(--bleed) }
+.card--bleed .insight-type    { color:var(--bleed) }
+.card--bleed .insight-type-dot{ background:var(--bleed) }
+.card--bleed .insight-text    { color:var(--bleed-mid) }
+.card--bleed .insight-number  { background:rgba(200,32,14,0.09);color:var(--bleed) }
+.card--bleed .insight-source  { color:var(--bleed-mid) }
+.card--bleed:hover            { border-color:var(--bleed);box-shadow:0 18px 56px rgba(200,32,14,0.1) }
+.card--bleed .cta-link        { color:var(--bleed) }
+
+/* Falling Behind */
+.card--lag .insight         { background:linear-gradient(135deg,#EDF2FF 0%,#F8FAFF 100%) }
+.card--lag .insight::before { background:var(--lag) }
+.card--lag .insight-type    { color:var(--lag) }
+.card--lag .insight-type-dot{ background:var(--lag) }
+.card--lag .insight-text    { color:var(--lag-mid) }
+.card--lag .insight-number  { background:rgba(1,67,255,0.09);color:var(--lag) }
+.card--lag .insight-source  { color:var(--lag-mid) }
+.card--lag:hover            { border-color:var(--lag);box-shadow:0 18px 56px rgba(1,67,255,0.1) }
+.card--lag .cta-link        { color:var(--lag) }
+
+/* Compliance Risk */
+.card--risk .insight         { background:linear-gradient(135deg,#FFF8EE 0%,#FFFDF8 100%) }
+.card--risk .insight::before { background:var(--risk) }
+.card--risk .insight-type    { color:var(--risk) }
+.card--risk .insight-type-dot{ background:var(--risk) }
+.card--risk .insight-text    { color:var(--risk-mid) }
+.card--risk .insight-number  { background:rgba(192,107,0,0.09);color:var(--risk) }
+.card--risk .insight-source  { color:var(--risk-mid) }
+.card--risk:hover            { border-color:var(--risk);box-shadow:0 18px 56px rgba(192,107,0,0.1) }
+.card--risk .cta-link        { color:var(--risk) }
+
+/* Ops Ceiling */
+.card--ceil .insight         { background:linear-gradient(135deg,#F3EFFF 0%,#FAF8FF 100%) }
+.card--ceil .insight::before { background:var(--ceil) }
+.card--ceil .insight-type    { color:var(--ceil) }
+.card--ceil .insight-type-dot{ background:var(--ceil) }
+.card--ceil .insight-text    { color:var(--ceil-mid) }
+.card--ceil .insight-number  { background:rgba(91,33,182,0.09);color:var(--ceil) }
+.card--ceil .insight-source  { color:var(--ceil-mid) }
+.card--ceil:hover            { border-color:var(--ceil);box-shadow:0 18px 56px rgba(91,33,182,0.1) }
+.card--ceil .cta-link        { color:var(--ceil) }
+
+/* Talent Hemorrhage */
+.card--hem .insight         { background:linear-gradient(135deg,#EDFAF4 0%,#F8FEFB 100%) }
+.card--hem .insight::before { background:var(--hem) }
+.card--hem .insight-type    { color:var(--hem) }
+.card--hem .insight-type-dot{ background:var(--hem) }
+.card--hem .insight-text    { color:var(--hem-mid) }
+.card--hem .insight-number  { background:rgba(8,107,63,0.09);color:var(--hem) }
+.card--hem .insight-source  { color:var(--hem-mid) }
+.card--hem:hover            { border-color:var(--hem);box-shadow:0 18px 56px rgba(8,107,63,0.1) }
+.card--hem .cta-link        { color:var(--hem) }
+
+/* divider between insight and body */
+.card-divider {
+  height:1px;
+  background:var(--border-l);
+  flex-shrink:0;
+}
+
+/* ─── Card body ─── */
+.card-body {
+  padding:20px 20px 16px;
+  display:flex;flex-direction:column;flex:1;
+}
+
+.card-top {
+  display:flex;align-items:flex-start;
+  justify-content:space-between;gap:12px;
+  margin-bottom:7px;
+}
+.card-title {
+  font-size:15px;font-weight:800;
+  color:var(--t1);letter-spacing:-.25px;line-height:1.25;
+}
+.card-badge {
+  font-size:8px;font-weight:800;
+  padding:3px 9px;border-radius:100px;
+  text-transform:uppercase;letter-spacing:.4px;
+  flex-shrink:0;white-space:nowrap;
+}
+.badge--invest { background:var(--hem-bg);color:var(--hem) }
+.badge--review { background:var(--risk-bg);color:var(--risk) }
+.badge--draft  { background:var(--surf);color:var(--t4) }
+.badge--moon   { background:var(--moon-bg);color:var(--moon);border:1px solid rgba(201,168,76,0.25) }
+
+.card-desc {
+  font-size:12px;color:var(--t3);line-height:1.6;
+  margin-bottom:16px;flex:1;
+}
+
+/* ─── Metric pills ─── */
+.metrics {
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:var(--border-l);
+  border-radius:10px;overflow:hidden;
+  margin-bottom:14px;
+}
+.met {
+  background:var(--surf);
+  padding:9px 10px;text-align:center;
+  transition:background .15s;
+}
+.met:hover{background:var(--white)}
+.met-val {
+  font-family:var(--mono);
+  font-size:14px;font-weight:700;
+  letter-spacing:-.5px;line-height:1;
+  margin-bottom:3px;
+}
+.met-lbl {
+  font-size:8.5px;font-weight:700;
+  color:var(--t4);text-transform:uppercase;letter-spacing:.5px;
+}
+
+/* ─── Workflow chain ─── */
+.workflow {
+  display:flex;align-items:center;
+  flex-wrap:wrap;gap:0;
+  margin-bottom:14px;
+  row-gap:4px;
+}
+.wf-node {
+  display:flex;align-items:center;gap:4px;
+  font-size:10px;font-weight:700;color:var(--t3);
+  padding:4px 7px;border-radius:5px;
+  transition:all .15s;white-space:nowrap;
+}
+.wf-node:hover{background:var(--surf);color:var(--t2)}
+.wf-arr{font-size:9px;color:var(--t4);margin:0 1px;font-family:var(--mono)}
+
+/* ─── Card footer ─── */
+.card-footer {
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding-top:13px;border-top:1px solid var(--border-l);
+}
+.footer-chips{display:flex;align-items:center;gap:10px}
+.chip{font-size:10px;font-weight:600;color:var(--t3);display:flex;align-items:center;gap:3px}
+.score{
+  font-family:var(--mono);font-size:12px;font-weight:800;
+  padding:2px 7px;border-radius:5px;background:var(--surf);
+}
+.cta-link {
+  font-size:11px;font-weight:800;
+  display:flex;align-items:center;gap:5px;
+  transition:gap .2s var(--ease);
+}
+.card:hover .cta-link{gap:8px}
+
+/* ════════════════════════════════════════
+   MOONSHOT — full-width dark card
+════════════════════════════════════════ */
+.card--moon {
+  grid-column: 1/-1;
+  background: linear-gradient(145deg,#07101F 0%,#0B1730 60%,#091228 100%);
+  border-color: rgba(255,255,255,0.07);
+}
+.card--moon:hover {
+  border-color:rgba(201,168,76,0.4);
+  box-shadow:0 20px 70px rgba(0,0,0,0.35);
+}
+.card--moon .insight {
+  background: linear-gradient(135deg, rgba(32,206,254,0.06) 0%, rgba(1,67,255,0.04) 100%);
+}
+.card--moon .insight::before { background:var(--cyan) }
+.card--moon .insight-type    { color:var(--cyan) }
+.card--moon .insight-type-dot{ background:var(--cyan) }
+.card--moon .insight-text    { color:rgba(255,255,255,0.55) }
+.card--moon .insight-text strong { color:rgba(255,255,255,0.85) }
+.card--moon .insight-number  { background:rgba(32,206,254,0.1);color:var(--cyan) }
+.card--moon .insight-source  { color:rgba(255,255,255,0.25) }
+.card--moon .card-divider    { background:rgba(255,255,255,0.06) }
+.card--moon .card-title      { color:#fff }
+.card--moon .card-desc       { color:rgba(255,255,255,0.3) }
+.card--moon .metrics         { background:rgba(255,255,255,0.04) }
+.card--moon .met             { background:rgba(255,255,255,0.03) }
+.card--moon .met:hover       { background:rgba(255,255,255,0.06) }
+.card--moon .met-lbl         { color:rgba(255,255,255,0.18) }
+.card--moon .met-val         { color:rgba(255,255,255,0.7) }
+.card--moon .wf-node         { color:rgba(255,255,255,0.2) }
+.card--moon .wf-node:hover   { background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.45) }
+.card--moon .wf-arr          { color:rgba(255,255,255,0.1) }
+.card--moon .card-footer     { border-color:rgba(255,255,255,0.06) }
+.card--moon .chip            { color:rgba(255,255,255,0.22) }
+.card--moon .score           { background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.4) }
+.card--moon .cta-link        { color:var(--moon) }
+
+/* moon inner layout */
+.moon-grid { display:grid;grid-template-columns:1fr 1fr;gap:32px }
+.moon-expansion { display:flex;flex-direction:column;gap:7px;padding-top:2px }
+.moon-step {
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:8px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.05);
+  font-size:11px;color:rgba(255,255,255,0.3);font-weight:600;
+  transition:all .2s;
+}
+.moon-step:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5)}
+.moon-step.live {
+  background:rgba(1,67,255,0.14);border-color:rgba(1,67,255,0.25);
+  color:rgba(255,255,255,0.65);
+}
+.moon-step-n {
+  width:18px;height:18px;border-radius:5px;
+  background:rgba(255,255,255,0.07);
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;color:rgba(255,255,255,0.25);
+  flex-shrink:0;font-family:var(--mono);
+}
+.moon-step.live .moon-step-n { background:var(--blue);color:#fff }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+  <div class="topnav-logo" onclick="window.location='dashboard.html'">
+    <svg width="20" height="25" viewBox="0 0 31.72 40" fill="none"><g clip-path="url(#tn)"><path d="M31.72 19.98c-6.46-6.46-16.98-6.46-23.45 0l-5.85 5.85c-3.23 3.23-3.23 8.47 0 11.7 3.23 3.24 8.47 3.24 11.7 0l17.6-17.55z" fill="#0143FF"/><path d="M31.72 19.98c-6.46 6.47-16.98 6.47-23.45 0l-5.85-5.85c-3.23-3.23-3.23-8.47 0-11.7 3.23-3.24 8.47-3.24 11.7 0l17.6 17.55z" fill="#20CEFE"/><path d="M31.49 19.98c-6.38 6.28-16.63 6.28-23.02 0 6.39-6.28 16.64-6.28 23.02 0z" fill="#01FFFF" stroke="#01FFFF" stroke-width=".28"/></g><defs><clipPath id="tn"><rect width="31.72" height="40" fill="white"/></clipPath></defs></svg>
+    <span class="topnav-logo-text">Biotale</span>
+  </div>
+  <div class="topnav-links">
+    <a class="topnav-link" href="dashboard.html">⌂ Dashboard</a>
+    <a class="topnav-link" href="discovery.html">🔭 Discovery</a>
+    <a class="topnav-link active" href="use-case-cards.html">📋 Use Cases</a>
+    <a class="topnav-link" href="investment-case.html">📊 Investment Case</a>
+    <a class="topnav-link" href="market-intelligence.html">🌍 Market Intel</a>
+    <a class="topnav-link" href="workbench.html">⚡ Workbench</a>
+  </div>
+</nav>
+
+<!-- Page header -->
+<header class="pg-header">
+  <div class="pg-header-left">
+    <div class="pg-eyebrow"><span></span>Use Case Analysis · Acme Corporation</div>
+    <h1 class="pg-title">Not what AI could do.<br><em>What's costing you right now.</em></h1>
+    <p class="pg-sub">Each finding below is drawn from <strong>Acme's operational profile</strong> — your headcount trajectory, regional footprint, transaction volumes, query logs. These are diagnoses, not pitches.</p>
+  </div>
+  <div class="pg-filters">
+    <button class="f-btn on">All</button>
+    <button class="f-btn">Finance</button>
+    <button class="f-btn">CX</button>
+    <button class="f-btn">Risk</button>
+    <button class="f-btn">HR</button>
+  </div>
+</header>
+
+<div class="grid">
+
+<!-- ══════════════════════════════════════════
+     CARD 1 — Payroll Support Automation
+     URGENCY: Cost Bleed
+     The gap: cross-border expert vacuum + Q2 growth
+══════════════════════════════════════════ -->
+<div class="card card--bleed" style="animation-delay:.04s">
+
+  <div class="insight">
+    <div class="insight-type">
+      <div class="insight-type-dot"></div>
+      Your Gap · Cost Bleed
+    </div>
+    <div class="insight-text">
+      Your US payroll team is fielding
+      <span class="insight-number">340 cross-border questions/month</span>
+      from Canada and the EU — regions where you have
+      <strong>no local expert</strong>.
+      Each takes 22 minutes to resolve. You're adding
+      <span class="insight-number">220 Canadian employees in Q2</span>.
+      By June, this backlog triples with no intervention — and you
+      <strong>can't hire your way out of it</strong> fast enough.
+    </div>
+    <div class="insight-source">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Derived from Acme HR data · 12% YoY headcount growth · 3-region payroll ops
+    </div>
+  </div>
+
+  <div class="card-divider"></div>
+
+  <div class="card-body">
+    <div class="card-top">
+      <div class="card-title">Payroll Support Automation</div>
+      <span class="card-badge badge--invest">✦ Invest</span>
+    </div>
+    <div class="card-desc">
+      AI agent resolving payroll inquiries across US, Canada, and EU using your existing SharePoint KB and regional tax databases. Sub-5-minute response. 70% deflection. Zero new headcount.
+    </div>
+
+    <div class="metrics">
+      <div class="met"><div class="met-val" style="color:var(--hem)">$355K</div><div class="met-lbl">Yr 1 savings</div></div>
+      <div class="met"><div class="met-val" style="color:var(--lag)">70%</div><div class="met-lbl">Deflection</div></div>
+      <div class="met"><div class="met-val" style="color:var(--risk)">7.2mo</div><div class="met-lbl">Payback</div></div>
+      <div class="met"><div class="met-val" style="color:var(--t2)">95%</div><div class="met-lbl">Accuracy</div></div>
+    </div>
+
+    <div class="workflow">
+      <span class="wf-node">📨 Inquiry</span><span class="wf-arr">→</span>
+      <span class="wf-node">🔍 RAG retrieval</span><span class="wf-arr">→</span>
+      <span class="wf-node">🤖 Payroll agent</span><span class="wf-arr">→</span>
+      <span class="wf-node">🛡️ Guardrail check</span><span class="wf-arr">→</span>
+      <span class="wf-node">💬 Respond / escalate</span>
+    </div>
+
+    <div class="card-footer">
+      <div class="footer-chips">
+        <span class="chip">⚡ Real-time</span>
+        <span class="chip">🏢 Finance</span>
+        <span class="score" style="color:var(--hem)">95</span>
+      </div>
+      <div class="cta-link">Open Workbench <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.5 4.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CARD 2 — Customer Service Chatbot
+     URGENCY: Falling Behind
+     The gap: competitors deployed Q4 2025, CSAT gap widening
+══════════════════════════════════════════ -->
+<div class="card card--lag" style="animation-delay:.08s">
+
+  <div class="insight">
+    <div class="insight-type">
+      <div class="insight-type-dot"></div>
+      Why Now · Falling Behind
+    </div>
+    <div class="insight-text">
+      Two of your direct competitors deployed AI customer service in
+      <span class="insight-number">Q4 2025</span>.
+      Their average first response is now
+      <span class="insight-number">under 40 seconds</span>.
+      Acme's is <strong>47 minutes</strong>.
+      Your CSAT sits at 72% — the category average just crossed
+      <span class="insight-number">84%</span>.
+      Every quarter you wait, <strong>that gap compounds</strong>.
+    </div>
+    <div class="insight-source">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Competitive intelligence · Gartner CX benchmark Q4 2025 · Acme support logs
+    </div>
+  </div>
+
+  <div class="card-divider"></div>
+
+  <div class="card-body">
+    <div class="card-top">
+      <div class="card-title">Customer Service Chatbot</div>
+      <span class="card-badge badge--invest">✦ Invest</span>
+    </div>
+    <div class="card-desc">
+      24/7 conversational AI for 8,000+ monthly Tier-1 inquiries. Multilingual across 12 languages. 75%+ first-contact resolution. CSAT target 90%+.
+    </div>
+
+    <div class="metrics">
+      <div class="met"><div class="met-val" style="color:var(--hem)">40%</div><div class="met-lbl">Cost reduction</div></div>
+      <div class="met"><div class="met-val" style="color:var(--lag)">90%+</div><div class="met-lbl">CSAT target</div></div>
+      <div class="met"><div class="met-val" style="color:var(--risk)">9mo</div><div class="met-lbl">Payback</div></div>
+      <div class="met"><div class="met-val" style="color:var(--t2)">&lt;30s</div><div class="met-lbl">Response</div></div>
+    </div>
+
+    <div class="workflow">
+      <span class="wf-node">💬 Message</span><span class="wf-arr">→</span>
+      <span class="wf-node">🧠 Intent NLU</span><span class="wf-arr">→</span>
+      <span class="wf-node">📦 Order lookup</span><span class="wf-arr">→</span>
+      <span class="wf-node">🤖 Response gen</span><span class="wf-arr">→</span>
+      <span class="wf-node">❤️ Sentiment check</span>
+    </div>
+
+    <div class="card-footer">
+      <div class="footer-chips">
+        <span class="chip">⚡ Real-time</span>
+        <span class="chip">🏢 CX</span>
+        <span class="score" style="color:var(--lag)">92</span>
+      </div>
+      <div class="cta-link">View details <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.5 4.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CARD 3 — Fraud Detection Pipeline
+     URGENCY: Compliance / Double-Sided Risk
+     The gap: blocking legit customers + missing real fraud
+══════════════════════════════════════════ -->
+<div class="card card--risk" style="animation-delay:.12s">
+
+  <div class="insight">
+    <div class="insight-type">
+      <div class="insight-type-dot"></div>
+      Your Gap · Double-Sided Risk
+    </div>
+    <div class="insight-text">
+      Acme's fraud system is losing on <strong>both ends</strong>.
+      A <span class="insight-number">40% false-positive rate</span>
+      means you're declining
+      <span class="insight-number">~1,200 legitimate orders/month</span>
+      at an average order value of $380 — that's
+      <strong>$5.5M in blocked revenue</strong>.
+      Simultaneously, <span class="insight-number">$3.2M in actual fraud</span>
+      slipped through last year. Your rule-based system hasn't been updated in 18 months.
+    </div>
+    <div class="insight-source">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Acme Risk team data · 50K daily transactions · 0.3% fraud rate · 6-hr review backlog
+    </div>
+  </div>
+
+  <div class="card-divider"></div>
+
+  <div class="card-body">
+    <div class="card-top">
+      <div class="card-title">Fraud Detection Pipeline</div>
+      <span class="card-badge badge--invest">✦ Invest</span>
+    </div>
+    <div class="card-desc">
+      Real-time ML ensemble scoring 50K+ daily transactions in &lt;500ms. 48 behavioral features. Self-updating thresholds — no manual rule maintenance.
+    </div>
+
+    <div class="metrics">
+      <div class="met"><div class="met-val" style="color:var(--hem)">95%</div><div class="met-lbl">Detection</div></div>
+      <div class="met"><div class="met-val" style="color:var(--lag)">60%↓</div><div class="met-lbl">False positives</div></div>
+      <div class="met"><div class="met-val" style="color:var(--risk)">11mo</div><div class="met-lbl">Payback</div></div>
+      <div class="met"><div class="met-val" style="color:var(--t2)">&lt;500ms</div><div class="met-lbl">Latency</div></div>
+    </div>
+
+    <div class="workflow">
+      <span class="wf-node">💳 Transaction</span><span class="wf-arr">→</span>
+      <span class="wf-node">⚙️ 48 features</span><span class="wf-arr">→</span>
+      <span class="wf-node">🧠 ML ensemble</span><span class="wf-arr">→</span>
+      <span class="wf-node">🛡️ Dynamic threshold</span><span class="wf-arr">→</span>
+      <span class="wf-node">🚨 Block / flag / approve</span>
+    </div>
+
+    <div class="card-footer">
+      <div class="footer-chips">
+        <span class="chip">⚡ Real-time</span>
+        <span class="chip">🏢 Risk</span>
+        <span class="score" style="color:var(--risk)">88</span>
+      </div>
+      <div class="cta-link">View details <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.5 4.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CARD 4 — Expense Report Processor
+     URGENCY: Ops Ceiling
+     The gap: linear manual process hitting Q2 hiring wall
+══════════════════════════════════════════ -->
+<div class="card card--ceil" style="animation-delay:.16s">
+
+  <div class="insight">
+    <div class="insight-type">
+      <div class="insight-type-dot"></div>
+      Why Now · Ops Ceiling
+    </div>
+    <div class="insight-text">
+      Your finance team spends
+      <span class="insight-number">20 hrs/week</span>
+      processing 300+ expense reports by hand.
+      That number scales <strong>linearly with every new hire</strong>.
+      Your Q2 onboarding adds 140 employees — that's
+      <span class="insight-number">28 hrs/week</span>
+      on data entry by June. You've hit the ceiling of
+      what a manual process can absorb <strong>without breaking</strong>.
+    </div>
+    <div class="insight-source">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Acme Finance ops data · 500 employees · 3-region per diem rules · 12-day reimbursement cycle
+    </div>
+  </div>
+
+  <div class="card-divider"></div>
+
+  <div class="card-body">
+    <div class="card-top">
+      <div class="card-title">Expense Report Processor</div>
+      <span class="card-badge badge--review">◎ In Review</span>
+    </div>
+    <div class="card-desc">
+      OCR receipt extraction, regional policy compliance, duplicate detection, and tiered approval routing. 85% of reports processed touch-free. Reimbursement cycle from 12 days to 3.
+    </div>
+
+    <div class="metrics">
+      <div class="met"><div class="met-val" style="color:var(--hem)">85%</div><div class="met-lbl">Auto-processed</div></div>
+      <div class="met"><div class="met-val" style="color:var(--lag)">3 days</div><div class="met-lbl">Cycle time</div></div>
+      <div class="met"><div class="met-val" style="color:var(--risk)">$45K</div><div class="met-lbl">Dup. recovered</div></div>
+      <div class="met"><div class="met-val" style="color:var(--t2)">&lt;1%</div><div class="met-lbl">Violation rate</div></div>
+    </div>
+
+    <div class="workflow">
+      <span class="wf-node">📄 Upload</span><span class="wf-arr">→</span>
+      <span class="wf-node">👁️ OCR extract</span><span class="wf-arr">→</span>
+      <span class="wf-node">📋 Policy check</span><span class="wf-arr">→</span>
+      <span class="wf-node">🔍 Dedup scan</span><span class="wf-arr">→</span>
+      <span class="wf-node">✅ Route for approval</span>
+    </div>
+
+    <div class="card-footer">
+      <div class="footer-chips">
+        <span class="chip">⏰ Daily 9AM</span>
+        <span class="chip">🏢 Finance</span>
+        <span class="score" style="color:var(--ceil)">82</span>
+      </div>
+      <div class="cta-link">View details <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.5 4.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CARD 5 — Predictive Hiring Scorer
+     URGENCY: Talent Hemorrhage
+     The gap: 30% Y1 attrition × 140 Q2 hires = $2.9M exposure
+══════════════════════════════════════════ -->
+<div class="card card--hem" style="animation-delay:.20s">
+
+  <div class="insight">
+    <div class="insight-type">
+      <div class="insight-type-dot"></div>
+      Your Gap · Talent Hemorrhage
+    </div>
+    <div class="insight-text">
+      <span class="insight-number">30% of Acme's new hires leave in year one</span>
+      — twice the industry average for your sector.
+      Each departure costs <strong>$68K in replacement</strong>.
+      You're onboarding 140 people in Q2.
+      If the pattern holds, that's
+      <span class="insight-number">42 departures</span>
+      and <strong>$2.86M in avoidable cost</strong>
+      in the next 12 months.
+      Exit interviews point to one cause: <strong>role-fit mismatch at hire</strong>.
+    </div>
+    <div class="insight-source">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Acme HR exit data · SHRM 2025 retention benchmark · $1.2M annual agency spend
+    </div>
+  </div>
+
+  <div class="card-divider"></div>
+
+  <div class="card-body">
+    <div class="card-top">
+      <div class="card-title">Predictive Hiring Scorer</div>
+      <span class="card-badge badge--draft">◌ Draft</span>
+    </div>
+    <div class="card-desc">
+      AI screening that scores technical fit, culture alignment, and growth trajectory. EEOC-compliant with monthly bias audits. Cuts time-to-hire 45%, targets 50% attrition reduction.
+    </div>
+
+    <div class="metrics">
+      <div class="met"><div class="met-val" style="color:var(--hem)">50%↓</div><div class="met-lbl">Attrition</div></div>
+      <div class="met"><div class="met-val" style="color:var(--lag)">45%↑</div><div class="met-lbl">Hire speed</div></div>
+      <div class="met"><div class="met-val" style="color:var(--risk)">14mo</div><div class="met-lbl">Payback</div></div>
+      <div class="met"><div class="met-val" style="color:var(--t2)">$1.2M</div><div class="met-lbl">Agency saved</div></div>
+    </div>
+
+    <div class="workflow">
+      <span class="wf-node">📝 Application</span><span class="wf-arr">→</span>
+      <span class="wf-node">📄 Resume parse</span><span class="wf-arr">→</span>
+      <span class="wf-node">🤖 Fit score</span><span class="wf-arr">→</span>
+      <span class="wf-node">⚖️ Bias audit</span><span class="wf-arr">→</span>
+      <span class="wf-node">✅ Ranked shortlist</span>
+    </div>
+
+    <div class="card-footer">
+      <div class="footer-chips">
+        <span class="chip">📥 On application</span>
+        <span class="chip">🏢 HR</span>
+        <span class="score" style="color:var(--t3)">72</span>
+      </div>
+      <div class="cta-link">View details <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.5 4.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MOONSHOT — AI Back Office Platform
+     Full-width dark card. Different register.
+     Insight: all the above are fragments of one machine
+══════════════════════════════════════════ -->
+<div class="card card--moon" style="animation-delay:.25s">
+
+  <div class="insight">
+    <div class="insight-type">
+      <div class="insight-type-dot"></div>
+      The Bigger Picture · Moonshot
+    </div>
+    <div class="insight-text">
+      Every card above is a symptom of the <strong>same structural problem</strong>: Acme's expertise is <strong>centralized in the US</strong> while your workforce goes global.
+      Payroll, expenses, tax, hiring, benefits — they all hit the same wall.
+      The question isn't whether to automate each one.
+      It's whether to build
+      <strong>a single platform that makes the wall disappear</strong>
+      and then scales without you.
+    </div>
+    <div class="insight-source">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Cross-functional analysis · All 5 use cases · Multi-agent architecture · GCC alignment
+    </div>
+  </div>
+
+  <div class="card-divider"></div>
+
+  <div class="card-body">
+    <div class="moon-grid">
+      <div>
+        <div class="card-top" style="margin-bottom:8px">
+          <div class="card-title" style="font-size:18px">AI Back Office Platform</div>
+          <span class="card-badge badge--moon">🚀 Moonshot</span>
+        </div>
+        <div class="card-desc" style="margin-bottom:16px">
+          A self-improving, multi-agent orchestration layer spanning all back-office functions — starting with payroll, expanding to tax, benefits, hiring, and compliance across every region and jurisdiction.
+        </div>
+        <div class="metrics">
+          <div class="met"><div class="met-val" style="color:var(--moon)">$4M+</div><div class="met-lbl">Potential savings</div></div>
+          <div class="met"><div class="met-val">18mo</div><div class="met-lbl">Payback</div></div>
+          <div class="met"><div class="met-val">5</div><div class="met-lbl">Functions</div></div>
+          <div class="met"><div class="met-val">∞</div><div class="met-lbl">Scale</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:9px;font-weight:800;color:rgba(255,255,255,0.2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:11px">Expansion Roadmap</div>
+        <div class="moon-expansion">
+          <div class="moon-step live"><div class="moon-step-n">1</div>Payroll Support — Q1 2026 · In build</div>
+          <div class="moon-step"><div class="moon-step-n">2</div>Tax & Compliance Automation — Q3 2026</div>
+          <div class="moon-step"><div class="moon-step-n">3</div>Benefits Administration — Q4 2026</div>
+          <div class="moon-step"><div class="moon-step-n">4</div>AI-Assisted Hiring & Onboarding — Q1 2027</div>
+          <div class="moon-step"><div class="moon-step-n">5</div>Self-improving orchestration layer — Q2 2027</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer" style="margin-top:18px">
+      <div class="footer-chips">
+        <span class="chip">📅 Multi-phase</span>
+        <span class="chip">🌍 All regions</span>
+        <span class="score">78</span>
+      </div>
+      <div class="cta-link">Plan the moonshot <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.5 4.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /grid -->
+
+<script>
+document.querySelectorAll('.f-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('on'));
+    this.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>

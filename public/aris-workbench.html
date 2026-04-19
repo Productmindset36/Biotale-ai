@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPMN Process Model — KYC Customer Onboarding · Biotale</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F5F7;--white:#FFFFFF;--muted:#ECEEF2;--muted2:#F8F9FA;
+  --border:#E2E4EA;--border-l:#EDEEF2;
+  --blue:#0143FF;--blue-bg:#EBF0FF;--blue-dim:rgba(1,67,255,0.06);
+  --cyan:#20CEFE;
+  --green:#0D9668;--green-bg:#E8F5EF;
+  --amber:#D97706;--amber-bg:#FFF8EB;
+  --red:#DC2626;--red-bg:#FFF1F1;
+  --purple:#7C3AED;--purple-bg:#F3EEFF;
+  --teal:#00A896;--teal-bg:#E6F7F5;
+  --t1:#111827;--t2:#4B5563;--t3:#9CA3AF;--t4:#D1D5DB;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --serif:'Playfair Display',Georgia,serif;
+  --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --sh-sm:0 1px 3px rgba(0,0,0,0.04);
+  --sh-md:0 4px 16px rgba(0,0,0,0.07);
+  --sh-lg:0 12px 48px rgba(0,0,0,0.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased;overflow:hidden}
+::selection{background:var(--blue-dim);color:var(--blue)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--t4);border-radius:3px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes flowPulse{0%{opacity:.3}50%{opacity:1}100%{opacity:.3}}
+
+/* ═══ SHELL ═══ */
+.app{display:grid;grid-template-rows:56px 1fr;height:100vh;overflow:hidden}
+
+/* ═══ TOPBAR ═══ */
+.topbar{background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;z-index:10}
+.tb-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:-0.02em;color:var(--t1)}
+.tb-logo svg{width:22px;height:28px}
+.tb-sep{width:1px;height:28px;background:var(--border)}
+.tb-crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t3)}
+.tb-crumb span{color:var(--t1);font-weight:600}
+.tb-crumb a{color:var(--blue);text-decoration:none;font-weight:600}
+.tb-badge{font-size:9px;font-weight:800;padding:3px 8px;border-radius:5px;letter-spacing:0.06em;text-transform:uppercase;background:var(--blue-bg);color:var(--blue)}
+.tb-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tb-btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--white);font-size:11px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .15s}
+.tb-btn:hover{background:var(--muted);color:var(--t1)}
+.tb-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tb-btn.primary:hover{background:#0035D4}
+
+/* ═══ BODY ═══ */
+.body-wrap{display:flex;flex-direction:column;overflow:hidden}
+
+/* ═══ KPI STRIP ═══ */
+.kpi-strip{display:flex;gap:1px;background:var(--border);border-bottom:1px solid var(--border);flex-shrink:0}
+.kpi{flex:1;display:flex;flex-direction:column;gap:1px;padding:12px 16px;background:var(--white)}
+.kpi-label{font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.06em}
+.kpi-val{font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:-0.03em}
+.kpi-target{font-size:9px;color:var(--t3)}
+
+/* ═══ CANVAS ═══ */
+.canvas{flex:1;overflow:auto;padding:28px 32px;background:var(--bg)}
+.canvas-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.canvas-title{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--t1);letter-spacing:-0.02em}
+.canvas-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.canvas-meta{display:flex;gap:8px}
+.cm-chip{font-size:10px;font-weight:600;padding:4px 10px;border-radius:6px;background:var(--white);border:1px solid var(--border);color:var(--t2)}
+
+/* ═══ BPMN POOL ═══ */
+.bpmn-pool{border:2px solid var(--t4);border-radius:12px;overflow:hidden;background:var(--white);box-shadow:var(--sh-sm);min-width:1380px}
+.pool-header{display:flex;align-items:center;padding:10px 16px;background:var(--muted2);border-bottom:1px solid var(--border-l);gap:8px}
+.pool-title{font-size:13px;font-weight:700;color:var(--t1)}
+.pool-cases{font-family:var(--mono);font-size:10px;color:var(--t3);background:var(--muted);padding:2px 8px;border-radius:4px}
+
+/* ═══ SWIM LANE ═══ */
+.swim-lane{display:flex;min-height:130px;border-bottom:1px solid var(--border-l)}
+.swim-lane:last-child{border-bottom:none}
+.lane-header{width:48px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-right:2px solid var(--border);writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg)}
+.lane-header-text{font-size:9px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:8px 0}
+.lane-header.l-customer{background:#F0F4FF;color:var(--blue)}
+.lane-header.l-customer{border-right-color:var(--blue)}
+.lane-header.l-bank{background:#FFF8EB;color:var(--amber)}
+.lane-header.l-bank{border-right-color:var(--amber)}
+.lane-header.l-system{background:var(--teal-bg);color:#007A6E}
+.lane-header.l-system{border-right-color:var(--teal)}
+.lane-body{flex:1;display:flex;align-items:center;padding:16px 20px;gap:6px;overflow-x:visible}
+
+/* ═══ BPMN ACTIVITY NODE (ARIS style) ═══ */
+.act{display:flex;flex-direction:column;align-items:center;cursor:pointer;flex-shrink:0;position:relative;animation:fadeUp .35s var(--ease) both}
+.act-box{width:120px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);overflow:hidden;transition:all .2s var(--ease);box-shadow:var(--sh-sm)}
+.act-box:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:var(--blue)}
+.act.selected .act-box{border-color:var(--blue);box-shadow:0 0 0 3px rgba(1,67,255,0.12),var(--sh-md)}
+.act-bar{height:5px;width:100%}
+.act-bar.teal{background:var(--teal)}
+.act-bar.blue{background:var(--blue)}
+.act-bar.amber{background:var(--amber)}
+.act-bar.red{background:var(--red)}
+.act-bar.green{background:var(--green)}
+.act-bar.purple{background:var(--purple)}
+.act-body{padding:8px 10px;text-align:center}
+.act-icon{font-size:16px;margin-bottom:4px}
+.act-name{font-size:9px;font-weight:600;color:var(--t1);line-height:1.35}
+.act-stat{font-family:var(--mono);font-size:8px;font-weight:700;color:var(--t3);margin-top:4px;display:flex;gap:6px;justify-content:center}
+.act-stat .dur{color:var(--red)}
+.act-stat .cost{color:var(--green)}
+
+/* Badges */
+.act-badge{position:absolute;top:-5px;right:8px;font-size:7px;font-weight:900;padding:2px 6px;border-radius:4px;color:#fff;z-index:2;letter-spacing:0.04em}
+.act-badge.warn{background:var(--red);animation:flowPulse 2s ease infinite}
+.act-badge.rework{background:var(--amber)}
+.act-badge.skip{background:var(--amber)}
+
+/* ═══ START / END EVENTS (BPMN circles) ═══ */
+.evt{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;cursor:pointer;animation:fadeUp .35s var(--ease) both}
+.evt-circle{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s}
+.evt-circle.start{border:2px solid var(--green);background:var(--green-bg);color:var(--green)}
+.evt-circle.end-ok{border:3px solid var(--green);background:var(--green-bg);color:var(--green)}
+.evt-circle.end-fail{border:3px solid var(--red);background:var(--red-bg);color:var(--red)}
+.evt-circle.intermediate{border:2px double var(--amber);background:var(--amber-bg);color:var(--amber)}
+.evt-label{font-size:8px;font-weight:700;color:var(--t2);text-align:center;max-width:70px;line-height:1.3}
+.evt-metric{font-family:var(--mono);font-size:8px;font-weight:700;padding:2px 6px;border-radius:4px}
+
+/* ═══ GATEWAY (BPMN diamond) ═══ */
+.gw{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;cursor:pointer;animation:fadeUp .35s var(--ease) both}
+.gw-diamond{width:32px;height:32px;border:1.5px solid var(--t4);background:var(--white);transform:rotate(45deg);border-radius:3px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.gw-diamond:hover{border-color:var(--blue);box-shadow:var(--sh-sm)}
+.gw-diamond span{transform:rotate(-45deg);font-size:11px;color:var(--t2);font-weight:800}
+.gw-label{font-size:8px;font-weight:600;color:var(--t3);margin-top:2px}
+
+/* ═══ FLOW ARROWS ═══ */
+.arrow{display:flex;align-items:center;flex-shrink:0;width:28px;height:2px;position:relative;margin:0 1px}
+.arrow-line{position:absolute;top:0;left:0;right:6px;height:2px;background:var(--t4)}
+.arrow-head{position:absolute;right:0;top:-3px;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid var(--t4)}
+.arrow.active .arrow-line{background:var(--blue)}
+.arrow.active .arrow-head{border-left-color:var(--blue)}
+.arrow.dashed .arrow-line{background:none;border-top:1.5px dashed var(--amber)}
+.arrow.dashed .arrow-head{border-left-color:var(--amber)}
+
+/* Rework annotation */
+.rework-tag{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:7px;font-weight:700;color:var(--amber);background:var(--amber-bg);border:1px solid rgba(217,119,6,0.15);padding:2px 6px;border-radius:4px}
+
+/* ═══ INSPECTOR ═══ */
+.inspector{position:fixed;right:0;top:56px;bottom:0;width:360px;background:var(--white);border-left:1px solid var(--border);box-shadow:-8px 0 32px rgba(0,0,0,0.06);z-index:20;display:none;flex-direction:column;overflow-y:auto}
+.inspector.open{display:flex;animation:slideIn .25s var(--ease)}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.insp-head{padding:20px 20px 16px;border-bottom:1px solid var(--border-l)}
+.insp-head-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.insp-title{font-size:15px;font-weight:700;color:var(--t1)}
+.insp-close{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--t3);transition:all .15s}
+.insp-close:hover{background:var(--muted);color:var(--t1)}
+.insp-type{font-size:10px;font-weight:600;color:var(--t3);display:flex;align-items:center;gap:6px}
+.insp-type-dot{width:8px;height:8px;border-radius:2px}
+.insp-body{padding:20px;display:flex;flex-direction:column;gap:16px;flex:1}
+.insp-section{display:flex;flex-direction:column;gap:6px}
+.insp-label{font-size:9px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:0.06em}
+.insp-desc{font-size:12px;color:var(--t2);line-height:1.6}
+.insp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.insp-metric{padding:10px 12px;border-radius:8px;background:var(--muted2);border:1px solid var(--border-l);display:flex;flex-direction:column;gap:2px}
+.insp-metric-label{font-size:9px;color:var(--t3);font-weight:600}
+.insp-metric-val{font-family:var(--mono);font-size:14px;font-weight:700}
+.insp-alert{padding:12px;border-radius:8px;font-size:11px;line-height:1.55;display:flex;gap:8px;align-items:flex-start}
+.insp-alert.red{background:var(--red-bg);border:1px solid rgba(220,38,38,0.12);color:#991B1B}
+.insp-alert.amber{background:var(--amber-bg);border:1px solid rgba(217,119,6,0.12);color:#92400E}
+
+/* ═══ LEGEND ═══ */
+.legend{display:flex;gap:20px;padding:10px 32px;border-top:1px solid var(--border);background:var(--white);flex-shrink:0;align-items:center}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:9px;font-weight:600;color:var(--t3)}
+.leg-icon{width:12px;height:12px;border-radius:3px;border:1.5px solid}
+.leg-line{width:20px;height:0;border-top:2px solid}
+.leg-line.dashed{border-top-style:dashed}
+
+/* ═══ TAB BAR ═══ */
+.tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--white);flex-shrink:0;padding:0 24px}
+.tab-btn{padding:10px 18px;font-size:12px;font-weight:600;color:var(--t3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .15s;display:flex;align-items:center;gap:6px}
+.tab-btn:hover{color:var(--t1)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-btn .tab-icon{font-size:14px}
+.tab-content{display:none;flex:1;overflow:auto;flex-direction:column}
+.tab-content.active{display:flex}
+
+/* ═══ IMAGE TAB ═══ */
+.img-tab{flex:1;display:flex;flex-direction:column;overflow:auto;padding:28px 32px;background:var(--bg)}
+.img-tab-head{margin-bottom:16px}
+.img-tab-title{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--t1);letter-spacing:-0.02em}
+.img-tab-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.img-card{border-radius:12px;overflow:hidden;background:var(--white);border:1px solid var(--border);box-shadow:var(--sh-sm)}
+.img-card-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--muted2);border-bottom:1px solid var(--border-l)}
+.img-card-title{font-size:12px;font-weight:700;color:var(--t1);display:flex;align-items:center;gap:8px}
+.img-card-badge{font-size:8px;font-weight:800;padding:2px 6px;border-radius:4px;background:var(--blue-bg);color:var(--blue);letter-spacing:0.05em;text-transform:uppercase}
+.img-card-meta{font-size:10px;color:var(--t3)}
+.img-card img{width:100%;display:block}
+.img-card-footer{padding:12px 16px;background:var(--muted2);border-top:1px solid var(--border-l);display:flex;gap:16px}
+.img-card-stat{font-size:10px;color:var(--t2);display:flex;align-items:center;gap:4px}
+.img-card-stat strong{font-family:var(--mono);color:var(--t1)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-logo">
+    <svg width="22" height="28" viewBox="0 0 31.72 40" fill="none"><g clip-path="url(#tl)"><path d="M31.72 19.98c-6.46-6.46-16.98-6.46-23.45 0l-5.85 5.85c-3.23 3.23-3.23 8.47 0 11.7 3.23 3.24 8.47 3.24 11.7 0l17.6-17.55z" fill="#0143FF"/><path d="M31.72 19.98c-6.46 6.47-16.98 6.47-23.45 0l-5.85-5.85c-3.23-3.23-3.23-8.47 0-11.7 3.23-3.24 8.47-3.24 11.7 0l17.6 17.55z" fill="#20CEFE"/><path d="M31.49 19.98c-6.38 6.28-16.63 6.28-23.02 0 6.39-6.28 16.64-6.28 23.02 0z" fill="#01FFFF" stroke="#01FFFF" stroke-width=".28"/></g></svg>
+    Biotale
+  </div>
+  <span class="tb-sep"></span>
+  <div class="tb-crumb">
+    <a href="dashboard.html">Dashboard</a> / <a href="workbench.html">Workbench</a> / <span>BPMN Process Model</span>
+  </div>
+  <span class="tb-badge">BPMN 2.0</span>
+  <div class="tb-right">
+    <button class="tb-btn" onclick="window.location='workbench.html'">← Back to Workbench</button>
+    <button class="tb-btn" onclick="window.location='share.html'">Share</button>
+    <button class="tb-btn primary">Export PDF</button>
+  </div>
+</div>
+
+<div class="body-wrap">
+
+<!-- KPI STRIP -->
+<div class="kpi-strip">
+  <div class="kpi"><div class="kpi-label">Total Cases</div><div class="kpi-val" style="color:var(--t1)">2,480</div><div class="kpi-target">Corporate onboarding</div></div>
+  <div class="kpi"><div class="kpi-label">Avg TAT</div><div class="kpi-val" style="color:var(--red)">103.76d</div><div class="kpi-target">Target: 25d (−75%)</div></div>
+  <div class="kpi"><div class="kpi-label">KYC TAT</div><div class="kpi-val" style="color:var(--amber)">39.23d</div><div class="kpi-target">Target: 15d (−70%)</div></div>
+  <div class="kpi"><div class="kpi-label">Case Cost</div><div class="kpi-val" style="color:var(--t1)">$3,730</div><div class="kpi-target">Target: $2,500</div></div>
+  <div class="kpi"><div class="kpi-label">Conformance</div><div class="kpi-val" style="color:var(--green)">88.56%</div><div class="kpi-target">Target: 99%</div></div>
+  <div class="kpi"><div class="kpi-label">Rework</div><div class="kpi-val" style="color:var(--amber)">35%</div><div class="kpi-target">881 cases</div></div>
+  <div class="kpi"><div class="kpi-label">False Positive</div><div class="kpi-val" style="color:var(--purple)">9%</div><div class="kpi-target">218 cases</div></div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('kyc',this)"><span class="tab-icon">🏦</span>KYC Customer Onboarding</button>
+  <button class="tab-btn" onclick="switchTab('sales',this)"><span class="tab-icon">📦</span>Sales Order Processing</button>
+</div>
+
+<!-- TAB: KYC (current BPMN) -->
+<div class="tab-content active" id="tab-kyc">
+<div class="canvas">
+  <div class="canvas-head">
+    <div>
+      <div class="canvas-title">KYC Customer Onboarding</div>
+      <div class="canvas-sub">As-Is Process Model · 14 activities · 3 swim lanes · Source: ARIS Process Mining Banking Demo</div>
+    </div>
+    <div class="canvas-meta">
+      <div class="cm-chip">📊 2,480 cases</div>
+      <div class="cm-chip">⏱ 103.76d avg</div>
+      <div class="cm-chip">💰 $3,730/case</div>
+    </div>
+  </div>
+
+  <!-- BPMN POOL -->
+  <div class="bpmn-pool">
+    <div class="pool-header">
+      <div class="pool-title">Request for KYC Onboarding</div>
+      <div class="pool-cases">2,480 cases</div>
+    </div>
+
+    <!-- ═══ LANE 1: CUSTOMER ═══ -->
+    <div class="swim-lane">
+      <div class="lane-header l-customer"><div class="lane-header-text">Customer</div></div>
+      <div class="lane-body">
+
+        <!-- Start Event -->
+        <div class="evt" onclick="inspect('start')" style="animation-delay:0s">
+          <div class="evt-circle start">✉</div>
+          <div class="evt-label">Contract finalised</div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <!-- Submit Documents -->
+        <div class="act" data-id="submit_docs" onclick="inspect('submit_docs')" style="animation-delay:.05s">
+          <div class="act-badge rework">↺ 29%</div>
+          <div class="act-box">
+            <div class="act-bar blue"></div>
+            <div class="act-body">
+              <div class="act-icon">📄</div>
+              <div class="act-name">Submit documents</div>
+              <div class="act-stat"><span class="dur">714 rework</span></div>
+            </div>
+          </div>
+          <div class="rework-tag">↺ 714 cases · avg 2.14mo/loop</div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <!-- Gateway -->
+        <div class="gw" onclick="inspect('gw_outcome')" style="animation-delay:.1s">
+          <div class="gw-diamond"><span>×</span></div>
+          <div class="gw-label">Outcome</div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <!-- End: Onboarded -->
+        <div class="evt" onclick="inspect('onboarded')" style="animation-delay:.15s">
+          <div class="evt-circle end-ok">✓</div>
+          <div class="evt-label">Onboarded</div>
+          <div class="evt-metric" style="background:var(--green-bg);color:var(--green)">71.3% · 1,770</div>
+        </div>
+
+        <div style="width:20px"></div>
+
+        <!-- End: Declined -->
+        <div class="evt" onclick="inspect('declined')" style="animation-delay:.18s">
+          <div class="evt-circle end-fail">✕</div>
+          <div class="evt-label">Declined</div>
+          <div class="evt-metric" style="background:var(--red-bg);color:var(--red)">28.7% · 714</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══ LANE 2: BANK OFFICE ═══ -->
+    <div class="swim-lane">
+      <div class="lane-header l-bank"><div class="lane-header-text">Bank Office</div></div>
+      <div class="lane-body">
+
+        <div class="act" data-id="kyc_scoring" onclick="inspect('kyc_scoring')" style="animation-delay:.06s">
+          <div class="act-box">
+            <div class="act-bar red"></div>
+            <div class="act-body">
+              <div class="act-icon">📊</div>
+              <div class="act-name">Calculate risk rating (KYC Scoring)</div>
+              <div class="act-stat"><span class="dur">13.94d</span><span class="cost">$1,400</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="four_eyes" onclick="inspect('four_eyes')" style="animation-delay:.12s">
+          <div class="act-box">
+            <div class="act-bar red"></div>
+            <div class="act-body">
+              <div class="act-icon">👁️</div>
+              <div class="act-name">Review customer (4-eyes principle)</div>
+              <div class="act-stat"><span class="dur">12.3d</span><span class="cost">$2,700</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="check_identity" onclick="inspect('check_identity')" style="animation-delay:.18s">
+          <div class="act-box">
+            <div class="act-bar teal"></div>
+            <div class="act-body">
+              <div class="act-icon">🪪</div>
+              <div class="act-name">Check identity</div>
+              <div class="act-stat"><span class="dur">3.1d</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="txn_analysis" onclick="inspect('txn_analysis')" style="animation-delay:.24s">
+          <div class="act-badge skip">SKIP 20%</div>
+          <div class="act-box">
+            <div class="act-bar amber"></div>
+            <div class="act-body">
+              <div class="act-icon">💳</div>
+              <div class="act-name">Perform transaction analysis</div>
+              <div class="act-stat"><span class="dur">4.6d</span><span class="cost">$333</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══ LANE 3: KYC SYSTEM ═══ -->
+    <div class="swim-lane">
+      <div class="lane-header l-system"><div class="lane-header-text">KYC System</div></div>
+      <div class="lane-body">
+
+        <div class="act" data-id="load_kyc" onclick="inspect('load_kyc')" style="animation-delay:.02s">
+          <div class="act-box"><div class="act-bar teal"></div><div class="act-body"><div class="act-icon">🗂️</div><div class="act-name">Load KYC data</div></div></div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="initiate_kyc" onclick="inspect('initiate_kyc')" style="animation-delay:.05s">
+          <div class="act-box"><div class="act-bar teal"></div><div class="act-body"><div class="act-icon">🚀</div><div class="act-name">Initiate KYC</div><div class="act-stat"><span class="cost">$80</span></div></div></div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="check_docs" onclick="inspect('check_docs')" style="animation-delay:.08s">
+          <div class="act-box"><div class="act-bar amber"></div><div class="act-body"><div class="act-icon">📋</div><div class="act-name">Check doc completeness</div><div class="act-stat"><span class="dur">11.4d</span></div></div></div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="request_docs" onclick="inspect('request_docs')" style="animation-delay:.11s">
+          <div class="act-badge rework">↺ 29%</div>
+          <div class="act-box"><div class="act-bar amber"></div><div class="act-body"><div class="act-icon">📨</div><div class="act-name">Request customer documents</div><div class="act-stat"><span class="dur">4.9d</span></div></div></div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="sanction" onclick="inspect('sanction')" style="animation-delay:.14s">
+          <div class="act-box"><div class="act-bar teal"></div><div class="act-body"><div class="act-icon">🛡️</div><div class="act-name">Sanction screening</div></div></div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="check_kyc" onclick="inspect('check_kyc')" style="animation-delay:.17s">
+          <div class="act-badge warn">! 568</div>
+          <div class="act-box"><div class="act-bar red"></div><div class="act-body"><div class="act-icon">⚠️</div><div class="act-name">Check of KYC results</div><div class="act-stat"><span class="dur">11.8d</span><span class="cost">$640</span></div></div></div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="ownership" onclick="inspect('ownership')" style="animation-delay:.2s">
+          <div class="act-box"><div class="act-bar teal"></div><div class="act-body"><div class="act-icon">🏛️</div><div class="act-name">Analyse ownership</div><div class="act-stat"><span class="cost">$333</span></div></div></div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="wealth" onclick="inspect('wealth')" style="animation-delay:.23s">
+          <div class="act-badge skip">SKIP 15%</div>
+          <div class="act-box"><div class="act-bar amber"></div><div class="act-body"><div class="act-icon">💎</div><div class="act-name">Source of wealth</div><div class="act-stat"><span class="dur">4.12d</span><span class="cost">$444</span></div></div></div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="media" onclick="inspect('media')" style="animation-delay:.26s">
+          <div class="act-box"><div class="act-bar teal"></div><div class="act-body"><div class="act-icon">🔍</div><div class="act-name">Media search</div><div class="act-stat"><span class="cost">$111</span></div></div></div>
+        </div>
+        <div class="arrow active"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+
+        <div class="act" data-id="rating" onclick="inspect('rating')" style="animation-delay:.29s">
+          <div class="act-box"><div class="act-bar green"></div><div class="act-body"><div class="act-icon">⚖️</div><div class="act-name">Final risk rating</div></div></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /bpmn-pool -->
+</div><!-- /canvas -->
+
+</div><!-- /tab-kyc -->
+
+<!-- TAB: Sales Order Processing -->
+<div class="tab-content" id="tab-sales">
+<div class="img-tab">
+  <div class="img-tab-head">
+    <div class="img-tab-title">Sales Order Processing</div>
+    <div class="img-tab-sub">Enterprise BPMN Collaboration Diagram · As-Is · 3 swim lanes · Source: ARIS Enterprise · March 2023</div>
+  </div>
+  <div class="img-card">
+    <div class="img-card-header">
+      <div class="img-card-title">
+        <span>Sales order processing (as-is BPMN)</span>
+        <span class="img-card-badge">Enterprise BPMN</span>
+      </div>
+      <div class="img-card-meta">Last changed by system on 03/27/2023 07:13:02</div>
+    </div>
+    <img src="aris-sales-order-bpmn.jpg" alt="ARIS Sales Order Processing BPMN collaboration diagram with 3 swim lanes: Local dealership sales rep, Regional sales administrator, and PRO-ORDER system">
+    <div class="img-card-footer">
+      <div class="img-card-stat">🏊 Lanes: <strong>3</strong></div>
+      <div class="img-card-stat">📋 Activities: <strong>12+</strong></div>
+      <div class="img-card-stat">◇ Gateways: <strong>6</strong></div>
+      <div class="img-card-stat">🏢 Source: <strong>ARIS Enterprise</strong></div>
+      <div class="img-card-stat">📐 Type: <strong>Collaboration diagram</strong></div>
+    </div>
+  </div>
+</div>
+</div><!-- /tab-sales -->
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="leg-item"><div class="evt-circle start" style="width:14px;height:14px;font-size:7px;border-width:1.5px">✉</div>Start event</div>
+  <div class="leg-item"><div class="evt-circle end-ok" style="width:14px;height:14px;font-size:7px;border-width:2px">✓</div>End event</div>
+  <div class="leg-item"><div class="gw-diamond" style="width:12px;height:12px;border-width:1px"><span style="font-size:6px">×</span></div>Gateway</div>
+  <div class="leg-item"><div class="leg-icon" style="border-color:var(--teal);background:var(--teal-bg)"></div>Normal</div>
+  <div class="leg-item"><div class="leg-icon" style="border-color:var(--red);background:var(--red-bg)"></div>Bottleneck (>10d)</div>
+  <div class="leg-item"><div class="leg-icon" style="border-color:var(--amber);background:var(--amber-bg)"></div>Risk / Rework</div>
+  <div class="leg-item"><div class="leg-line" style="border-color:var(--blue)"></div>Flow</div>
+  <div class="leg-item"><div class="leg-line dashed" style="border-color:var(--amber)"></div>Rework loop</div>
+  <div style="margin-left:auto;font-size:10px;font-weight:600;color:var(--t2)">Click any activity to inspect →</div>
+</div>
+
+</div><!-- /body-wrap -->
+</div><!-- /app -->
+
+<!-- INSPECTOR -->
+<div class="inspector" id="inspector">
+  <div class="insp-head">
+    <div class="insp-head-top">
+      <div class="insp-title" id="inspTitle">—</div>
+      <button class="insp-close" onclick="closeInspector()">×</button>
+    </div>
+    <div class="insp-type" id="inspType"><div class="insp-type-dot" id="inspDot"></div><span id="inspTypeTxt">—</span></div>
+  </div>
+  <div class="insp-body" id="inspBody"></div>
+</div>
+
+<script>
+const DATA = {
+  start:        { name:'Contract Finalised', type:'Start Event (Message)', color:'var(--green)', desc:'Customer signs the banking contract, triggering the KYC onboarding workflow. 2,480 cases enter the pipeline annually.' },
+  submit_docs:  { name:'Submit Documents', type:'User Task', color:'var(--blue)', duration:'Varies', cost:null, desc:'Customer provides constitutive documents, beneficial ownership structures, tax ID, and address verification.', finding:'29% of submissions trigger a rework loop (714 cases), adding avg 2.14 months per loop. Root cause: incomplete documentation and unclear requirements sent to the customer.', findingType:'amber' },
+  gw_outcome:   { name:'Outcome Gateway', type:'Exclusive Gateway (XOR)', color:'var(--t4)', desc:'Decision point: customer is either onboarded (71.3%, 1,770 cases) or declined (28.7%, 714 cases) based on KYC scoring, compliance review, and risk assessment.' },
+  onboarded:    { name:'Customer Onboarded', type:'End Event (Success)', color:'var(--green)', desc:'KYC profile approved. Account activated. 1,770 of 2,480 cases (71.3%) reach this outcome.' },
+  declined:     { name:'Customer Declined', type:'End Event (Terminate)', color:'var(--red)', desc:'KYC profile rejected. 714 of 2,480 cases (28.7%) declined due to failed compliance, incomplete docs, or high-risk classification.' },
+  kyc_scoring:  { name:'Calculate Risk Rating (KYC Scoring)', type:'System Task', color:'var(--red)', duration:'13.94 days', cost:'$1,400', desc:'Most time-consuming activity. Algorithmic risk classification based on geography, industry, transaction type, and beneficial ownership structure.', finding:'Ranked #1 bottleneck. 13.94 days avg processing — 3.5× the 4-day industry benchmark. Root cause score 599 (isRework=1, 881 cases, 83% symptom rate).', findingType:'red' },
+  four_eyes:    { name:'Review Customer (4-Eyes Principle)', type:'Manual Task', color:'var(--red)', duration:'12.3 days', cost:'$2,700', desc:'Senior analyst (Checker) validates the Maker\'s KYC record for accuracy, completeness, and compliance. Maker/Checker paradigm.', finding:'Most expensive activity ($2,700/case). Root cause score 304. 1,970 cases affected (50% symptom rate). Reviewer role is a structural bottleneck.', findingType:'red' },
+  check_identity:{ name:'Check Identity', type:'System Task', color:'var(--teal)', duration:'3.1 days', cost:null, desc:'Identity verification against government databases, sanctions lists, and PEP (Politically Exposed Persons) registries.' },
+  txn_analysis: { name:'Perform Transaction Analysis', type:'Manual Task', color:'var(--amber)', duration:'4.6 days', cost:'$333', desc:'Analysis of anticipated transaction patterns to detect anomalies and validate against declared business purpose.', finding:'SKIPPED in 20% of cases. Correlates at 83% with false positive outcomes. This is a critical compliance gap contributing to the 9% FP rate.', findingType:'red' },
+  load_kyc:     { name:'Load KYC Data', type:'System Task (Auto)', color:'var(--teal)', duration:'Auto', cost:null, desc:'Automated data ingestion from CitiKYC repository. Pulls existing customer data, previous reviews, and risk history.' },
+  initiate_kyc: { name:'Initiate KYC (Define Risk Class)', type:'System Task', color:'var(--teal)', duration:'Auto', cost:'$80', desc:'Initial risk classification based on jurisdiction and industry. Determines whether standard or enhanced due diligence (EDD) is required.' },
+  check_docs:   { name:'Check Document Completeness', type:'Manual Task', color:'var(--amber)', duration:'11.4 days', cost:null, desc:'Verification that all required constitutive documents have been received and are authentic. Incomplete processing identified in 518 cases.', finding:'11.4 days average — 4th most time-consuming activity. Document gaps are the primary driver of the 29% rework loop. 518 cases flagged for incomplete processing.', findingType:'amber' },
+  request_docs: { name:'Request Customer Documents', type:'Manual Task', color:'var(--amber)', duration:'4.9 days', cost:null, desc:'Request missing or incomplete documents from the customer. Triggers the rework loop in 29% of cases (714 instances).', finding:'29% rework rate. Average loop duration: 2.14 months. Annual impact: $1.2M in avoidable cost. This is the single most impactful remediation target.', findingType:'amber' },
+  sanction:     { name:'Perform Sanction Screening', type:'System Task (Auto)', color:'var(--teal)', duration:'Auto', cost:null, desc:'Automated screening against global sanctions lists (OFAC, EU, UN) and PEP databases.' },
+  check_kyc:    { name:'Check of KYC Results', type:'Manual Task', color:'var(--red)', duration:'11.8 days', cost:'$640', desc:'Review and validation of all KYC findings before authorization.', finding:'CONFORMANCE ISSUE: "check of KYC results must not occur after check authorization signatures" — 568 cases (100% of non-conformant). Adds +1.37 weeks TAT. Annual impact: −$780K.', findingType:'red' },
+  ownership:    { name:'Analyse Ownership Structures', type:'Manual Task', color:'var(--teal)', duration:null, cost:'$333', desc:'Deep-dive into beneficial ownership chains, UBO (Ultimate Beneficial Owner) identification, and corporate structure analysis.' },
+  wealth:       { name:'Identify Source of Wealth', type:'Manual Task', color:'var(--amber)', duration:'4.12 days', cost:'$444', desc:'Verification of declared source of funds and wealth origin. Critical for enhanced due diligence (EDD) cases.', finding:'SKIPPED in 15% of cases. Correlates at 83% with false positive outcomes. Both this and transaction analysis skips are root causes of the 9% false positive rate.', findingType:'red' },
+  media:        { name:'Perform Media Search', type:'System Task', color:'var(--teal)', duration:'Auto', cost:'$111', desc:'Adverse media screening across news sources, court records, and regulatory enforcement databases.' },
+  rating:       { name:'Final Risk Rating', type:'System Task', color:'var(--green)', duration:'Auto', cost:null, desc:'Consolidated risk score combining all KYC findings. Determines final approval path and ongoing monitoring frequency.' },
+};
+
+function inspect(id) {
+  const d = DATA[id];
+  if (!d) return;
+  document.querySelectorAll('.act,.evt,.gw').forEach(n => n.classList.remove('selected'));
+  const el = document.querySelector(`[data-id="${id}"]`) || event?.target?.closest('.act,.evt,.gw');
+  if (el) el.classList.add('selected');
+
+  document.getElementById('inspTitle').textContent = d.name;
+  document.getElementById('inspTypeTxt').textContent = d.type;
+  document.getElementById('inspDot').style.background = d.color;
+
+  let html = '';
+  html += `<div class="insp-section"><div class="insp-label">Description</div><div class="insp-desc">${d.desc}</div></div>`;
+
+  if (d.duration || d.cost) {
+    html += `<div class="insp-section"><div class="insp-label">Performance Metrics</div><div class="insp-grid">`;
+    if (d.duration) html += `<div class="insp-metric"><div class="insp-metric-label">Duration</div><div class="insp-metric-val" style="color:${d.duration==='Auto'?'var(--green)':'var(--red)'}">${d.duration}</div></div>`;
+    if (d.cost) html += `<div class="insp-metric"><div class="insp-metric-label">Cost / case</div><div class="insp-metric-val" style="color:var(--t1)">${d.cost}</div></div>`;
+    html += `</div></div>`;
+  }
+
+  if (d.finding) {
+    html += `<div class="insp-section"><div class="insp-label">Process Mining Finding</div><div class="insp-alert ${d.findingType}">${d.findingType==='red'?'⚠️':'ℹ️'} ${d.finding}</div></div>`;
+  }
+
+  document.getElementById('inspBody').innerHTML = html;
+  document.getElementById('inspector').classList.add('open');
+}
+
+function closeInspector() {
+  document.getElementById('inspector').classList.remove('open');
+  document.querySelectorAll('.act,.evt,.gw').forEach(n => n.classList.remove('selected'));
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const tab = document.getElementById('tab-' + id);
+  if (tab) tab.classList.add('active');
+  closeInspector();
+}
+
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeInspector(); });
+</script>
+</body>
+</html>

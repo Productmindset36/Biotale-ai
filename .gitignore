@@ -5,6 +5,19 @@ Thumbs.db
 *~
 .env
 .env.local
+.env.production.local
 node_modules/
 .claude/
 .vercel
+.next/
+out/
+next-env.d.ts
+
+# stray working files
+*.docx
+*.pdf
+AI-Companion-*.png
+Export graphic*.jpg
+biotale-flow*.html
+onboarding (*).html
+rcsa-use-cases.html

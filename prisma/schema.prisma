@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id // Clerk user ID
+  email         String   @unique
+  firstName     String?
+  lastName      String?
+  avatarUrl     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  organization  Organization?
+  actions       Action[]
+  votes         Vote[]
+  comments      Comment[]
+  shareLinks    ShareLink[]
+}
+
+model Organization {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id])
+
+  // Onboarding Q1: Org size
+  size          String?  // "50", "250", "1200", "5000"
+  sizeLabel     String?  // "Under 100", "100-500", etc.
+
+  // Onboarding Q2: Company
+  companyName   String?
+  companyDomain String?
+  companyIndustry String?
+
+  // Onboarding Q3: Regions
+  regions       String[] // ["US", "CA", "EU", ...]
+
+  // Onboarding Q4: Functions
+  functions     String[] // ["Finance", "CX", "HR", ...]
+
+  // Onboarding completed
+  onboardingCompleted Boolean @default(false)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  useCases      UseCase[]
+  actions       Action[]
+}
+
+model UseCase {
+  id            String   @id @default(cuid())
+  orgId         String
+  organization  Organization @relation(fields: [orgId], references: [id])
+
+  title         String
+  description   String?
+  quadrant      String?  // "Invest", "Moonshot", "Harvest", "Hold"
+  urgency       String?  // "bleed", "lag", "risk", "ceil", "moon"
+  urgencyLabel  String?
+  team          String?  // "Finance", "CX", "HR", etc.
+  score         Int?
+  status        String   @default("draft") // "draft", "active", "review"
+
+  // Financials
+  yr1Savings    String?
+  deflectionRate String?
+  paybackMonths String?
+  irr           String?
+  npv           String?
+
+  // Workflow
+  workflowSteps Json?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  votes         Vote[]
+  comments      Comment[]
+}
+
+model Action {
+  id            String   @id @default(cuid())
+  orgId         String
+  organization  Organization @relation(fields: [orgId], references: [id])
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+
+  title         String
+  priority      String   @default("med") // "high", "med", "low"
+  done          Boolean  @default(false)
+  dueDate       DateTime?
+  link          String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Vote {
+  id            String   @id @default(cuid())
+  useCaseId     String
+  useCase       UseCase  @relation(fields: [useCaseId], references: [id])
+  voterId       String
+  voter         User     @relation(fields: [voterId], references: [id])
+
+  decision      String   // "approve", "conditional", "decline"
+  comment       String?
+
+  createdAt     DateTime @default(now())
+
+  @@unique([useCaseId, voterId])
+}
+
+model Comment {
+  id            String   @id @default(cuid())
+  useCaseId     String
+  useCase       UseCase  @relation(fields: [useCaseId], references: [id])
+  authorId      String
+  author        User     @relation(fields: [authorId], references: [id])
+
+  text          String
+  parentId      String?  // for replies
+
+  createdAt     DateTime @default(now())
+}
+
+model ShareLink {
+  id            String   @id @default(cuid())
+  token         String   @unique @default(cuid())
+  createdById   String
+  createdBy     User     @relation(fields: [createdById], references: [id])
+
+  resourceType  String   // "investment-case", "use-case"
+  resourceId    String
+  recipients    String[] // email addresses
+  note          String?
+
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime?
+}
