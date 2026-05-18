@@ -1,0 +1,217 @@
+/* ============================================
+   adapteam.ai — Global design tokens & resets
+   Single source of truth. Imported in app/layout.tsx.
+   "Editorial Intelligence" system.
+============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ─── surfaces ─────────────────────────────── */
+  --bg: #F4F5F7;
+  --white: #FFFFFF;
+  --muted: #ECEEF2;
+  --muted2: #F8F9FA;
+  --border: #E2E4EA;
+  --border-l: #EDEEF2;
+
+  /* ─── brand ────────────────────────────────── */
+  --blue: #0143FF;
+  --blue-h: #0035D1;
+  --blue-bg: #EBF0FF;
+  --blue-dim: rgba(1, 67, 255, 0.06);
+  --blue-dim2: rgba(1, 67, 255, 0.12);
+  --blue-ring: rgba(1, 67, 255, 0.18);
+  --cyan: #20CEFE;
+
+  /* ─── semantic ─────────────────────────────── */
+  --green: #0D9668;
+  --green-bg: #E8F5EF;
+  --green-d: #047857;
+  --amber: #D97706;
+  --amber-bg: #FFF8EB;
+  --red: #DC2626;
+  --red-bg: #FFF1F1;
+  --purple: #7C3AED;
+  --purple-bg: #F3EEFF;
+  --gold: #C9A84C;
+  --gold-bg: rgba(201, 168, 76, 0.1);
+  --bleed: #C8200E;
+  --bleed-bg: #FFF1EF;
+
+  /* ─── text ─────────────────────────────────── */
+  --t1: #111827;
+  --t2: #4B5563;
+  --t3: #9CA3AF;
+  --t4: #D1D5DB;
+
+  /* ─── typography ───────────────────────────── */
+  /* Editorial display: Instrument Serif (Google Fonts, modern editorial) */
+  /* UI body: Geist (Vercel, geometric humanist) */
+  /* Numerics + mono: Geist Mono (matches Geist) */
+  --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* type scale */
+  --fs-display: 48px;   --lh-display: 1.05;
+  --fs-h1: 32px;        --lh-h1: 1.12;
+  --fs-h2: 20px;        --lh-h2: 1.3;
+  --fs-h3: 14px;        --lh-h3: 1.4;
+  --fs-body: 14px;      --lh-body: 1.55;
+  --fs-sm: 13px;        --lh-sm: 1.5;
+  --fs-cap: 12px;       --lh-cap: 1.4;
+  --fs-eyebrow: 11px;   --lh-eyebrow: 1.3;
+  --fs-metric: 26px;    --lh-metric: 1.1;
+  --fs-metric-lg: 40px; --lh-metric-lg: 1;
+
+  --tracking-tight: -0.02em;
+  --tracking-display: -0.035em;
+  --tracking-eyebrow: 0.08em;
+  --tracking-caption: 0.04em;
+
+  /* ─── spacing (8px base, half-step at 1) ──── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ─── radius ───────────────────────────────── */
+  --r-xs: 4px;     /* chips, sub-tags */
+  --r-sm: 8px;     /* buttons, inputs */
+  --r-md: 12px;    /* cards */
+  --r-lg: 16px;    /* large panels */
+  --r-pill: 999px; /* avatars, status pills */
+
+  /* ─── motion ───────────────────────────────── */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+
+  /* ─── elevation ────────────────────────────── */
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-md: 0 4px 18px rgba(17, 24, 39, 0.06);
+  --shadow-lg: 0 12px 40px rgba(17, 24, 39, 0.10);
+  --ring: 0 0 0 2px var(--blue-ring);
+
+  /* ─── z-index ──────────────────────────────── */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-overlay: 20;
+  --z-modal: 30;
+  --z-toast: 40;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  background: var(--bg);
+  color: var(--t1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "ss03", "cv11";
+  letter-spacing: -0.005em;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--blue-dim2);
+  color: var(--blue);
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: var(--r-pill);
+}
+
+/* mono numerics get tabular figures by default in metrics */
+.tabular-nums,
+.ws-metric,
+[data-mono] {
+  font-feature-settings: "tnum", "lnum";
+}
+
+/* keyframes used by ported pages */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes barGrow {
+  from { width: 0; }
+  to { width: var(--w); }
+}
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: -600px 0; }
+  100% { background-position: 600px 0; }
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

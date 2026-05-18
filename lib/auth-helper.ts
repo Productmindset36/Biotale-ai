@@ -2,7 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
 
 const DEMO_USER_ID = process.env.DEMO_USER_ID || "user_demo_local";
-const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || "demo@biotale.local";
+const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || "demo@adapteam.local";
 
 export type AuthUser = {
   userId: string;

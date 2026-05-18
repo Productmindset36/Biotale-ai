@@ -1,12 +1,16 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
-export default clerkMiddleware();
+export default clerkMiddleware((_auth, req) => {
+  const res = NextResponse.next();
+  // Expose the current pathname to RSCs (e.g. the Sidebar) for active-state highlighting.
+  res.headers.set("x-pathname", req.nextUrl.pathname);
+  return res;
+});
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and static assets unless found in search params
     "/((?!_next|.*\\..*).*)",
-    // Always run for API routes
     "/(api|trpc)(.*)",
   ],
 };

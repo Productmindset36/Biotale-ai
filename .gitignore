@@ -12,12 +12,16 @@ node_modules/
 .next/
 out/
 next-env.d.ts
+tsconfig.tsbuildinfo
 
 # stray working files
 *.docx
 *.pdf
 AI-Companion-*.png
 Export graphic*.jpg
-biotale-flow*.html
+adapteam-flow*.html
 onboarding (*).html
 rcsa-use-cases.html
+
+# clerk configuration (can include secrets)
+/.clerk/

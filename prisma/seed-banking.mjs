@@ -10,7 +10,7 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 const USER_ID = process.env.SEED_USER_ID || "user_demo_local";
-const EMAIL = process.env.SEED_EMAIL || "demo@biotale.local";
+const EMAIL = process.env.SEED_EMAIL || "demo@adapteam.local";
 
 const USE_CASES = [
   {
@@ -40,7 +40,7 @@ const USE_CASES = [
       peers: "44 banks deployed KYC automation in Q1 2026",
       velocity: "▲55%",
       sources:
-        "Citibank OneKYC case study · ARIS Process Mining · Fenergo KYC benchmarks",
+        "Citibank OneKYC case study · Fenergo KYC benchmarks",
     },
   },
   {
@@ -126,7 +126,7 @@ const USE_CASES = [
       ],
       peers: "82 financial institutions adopted process mining for compliance in 2025",
       velocity: "▲65%",
-      sources: "ARIS Process Intelligence · Software AG · Celonis benchmarks",
+      sources: "Software AG · Celonis benchmarks",
     },
   },
   {
@@ -185,7 +185,7 @@ const USE_CASES = [
       peers: "8 G-SIBs piloting process simulation for BCP in 2025",
       velocity: "▲emerging",
       sources:
-        "ARIS Process Simulation · McKinsey Digital Twins in Banking 2025",
+        "McKinsey Digital Twins in Banking 2025",
     },
   },
   {
@@ -214,7 +214,7 @@ const USE_CASES = [
       peers: "51 banks automated TPRM workflows in 2025",
       velocity: "▲33%",
       sources:
-        "OCC TPRM guidance · ARIS GRC platform · Gartner TPRM MQ 2025",
+        "OCC TPRM guidance · Gartner TPRM MQ 2025",
     },
   },
   {

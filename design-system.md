@@ -1,4 +1,4 @@
-# Biotale Design System
+# adapteam.ai Design System
 
 ## Typography
 
@@ -22,7 +22,7 @@
 
 ---
 
-## Colour System — Biotale Core (light theme)
+## Colour System — adapteam.ai Core (light theme)
 
 ```css
 :root {
@@ -58,31 +58,6 @@
   --t4: #D1D5DB;   /* placeholders / dividers */
 }
 ```
-
-## Colour System — ARIS Variant
-
-```css
-:root {
-  /* Override brand tokens */
-  --teal:    #00A896;
-  --teal-bg: #E6F7F5;
-  --teal-d:  #007A6E;
-  --teal-dim:rgba(0,168,150,0.08);
-  --navy:    #0D1B3E;
-  --navy2:   #1A2B52;
-  --navy3:   #243260;
-
-  /* Override text tokens */
-  --t1: #0D1B3E;
-  --t2: #3D4F6E;
-  --t3: #8A97AE;
-  --t4: #C5CCD8;
-
-  /* Keep same: red, amber, purple, blue, green, gold */
-}
-```
-
----
 
 ## Urgency Band System
 
@@ -264,7 +239,7 @@ function toast(msg) {
 
 ---
 
-## Sidebar — Biotale Core
+## Sidebar — adapteam.ai Core
 
 The sidebar is white with a navy-accented active state. Always 256px wide.
 
@@ -276,19 +251,6 @@ The sidebar is white with a navy-accented active state. Always 256px wide.
 .sb-item .badge { background: var(--muted); color: var(--t3); } /* count badge */
 .sb-item.active .badge { background: rgba(1,67,255,.1); color: var(--blue); }
 ```
-
-## Sidebar — ARIS Variant
-
-The sidebar is dark navy. Active state uses teal.
-
-```css
-.sidebar { background: var(--navy); }
-.sb-item { color: rgba(255,255,255,.45); }
-.sb-item:hover { background: rgba(255,255,255,.06); color: rgba(255,255,255,.8); }
-.sb-item.active { background: rgba(0,168,150,.15); color: var(--teal); border: 1px solid rgba(0,168,150,.25); }
-```
-
----
 
 ## Scrollbar (always apply)
 
@@ -310,7 +272,7 @@ The sidebar is dark navy. Active state uses teal.
 
 ---
 
-## Biotale Logo SVG (inline — use everywhere)
+## adapteam.ai Logo SVG (inline — use everywhere)
 
 ```html
 <svg width="22" height="28" viewBox="0 0 31.72 40" fill="none">
@@ -323,17 +285,6 @@ The sidebar is dark navy. Active state uses teal.
 </svg>
 ```
 
-## ARIS Logo SVG (inline)
-
-```html
-<svg width="28" height="28" viewBox="0 0 40 40" fill="none">
-  <rect width="40" height="40" rx="8" fill="#00A896"/>
-  <path d="M14 20h12M20 14v12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-</svg>
-```
-
----
-
 ## Common mistakes to avoid
 
 | ❌ Wrong | ✅ Right |
@@ -342,6 +293,5 @@ The sidebar is dark navy. Active state uses teal.
 | Hardcoded grey like `#999` | Use `var(--t3)` |
 | `font-family: sans-serif` | `font-family: var(--sans)` |
 | `border-radius: 8px` on main cards | `border-radius: 14px` for large cards, `10–12px` for inner |
-| Dark background on Biotale pages | All Biotale backgrounds are white or `var(--bg)` |
+| Dark background on adapteam.ai pages | All adapteam.ai backgrounds are white or `var(--bg)` |
 | `Alex Kim` in any file | Always `Navin Peiris`, `VP Strategy & AI`, initials `NP` |
-| `background: var(--ink)` | This token does not exist — use `var(--navy)` for dark bg |

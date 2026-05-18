@@ -1,4 +1,4 @@
-# Biotale — Page Specifications
+# adapteam.ai — Page Specifications
 
 ## Navigation / Routing
 
@@ -16,11 +16,6 @@ landing.html  ──▶  auth.html
                                          -case
 ```
 
-ARIS variant routing:
-```
-aris-onboarding.html ──▶ aris-usecases.html ──▶ aris-workbench.html
-```
-
 ---
 
 ## landing.html
@@ -29,7 +24,7 @@ aris-onboarding.html ──▶ aris-usecases.html ──▶ aris-workbench.html
 
 **Key sections:**
 - Hero: "The AI adoption intelligence platform" — CTA → auth.html
-- Social proof: ARIS, Gartner, McKinsey citation marks
+- Social proof: McKinsey, Gartner, Forrester citation marks
 - Feature blocks: Discovery → Justify → Manage
 - Urgency bands explainer
 - Pricing section: $10/mo · $299 founding member lifetime deal
@@ -37,7 +32,7 @@ aris-onboarding.html ──▶ aris-usecases.html ──▶ aris-workbench.html
 
 **Design notes:**
 - Full-width, scroll page (not app shell)
-- Uses Biotale blue gradient hero
+- Uses adapteam.ai blue gradient hero
 - Founding member badge: `--gold` colour, `Founding` label
 - All CTAs route to `auth.html`
 
@@ -48,7 +43,7 @@ aris-onboarding.html ──▶ aris-usecases.html ──▶ aris-workbench.html
 **Purpose:** Signup and login. Two-column split screen.
 
 **Layout:**
-- Left column: Biotale logo, headline, 3 social proof stats, background pattern
+- Left column: adapteam.ai logo, headline, 3 social proof stats, background pattern
 - Right column: Tab switcher (Sign up / Log in), form fields, submit button
 
 **Routing:**
@@ -61,7 +56,7 @@ aris-onboarding.html ──▶ aris-usecases.html ──▶ aris-workbench.html
 
 ---
 
-## onboarding.html (Biotale core)
+## onboarding.html (adapteam.ai core)
 
 **Purpose:** 5-step AI use case discovery flow.
 
@@ -131,7 +126,7 @@ Results show: gap statement, 5–10 use cases, workflow chain, build plan accord
 
 **Layout:** App shell (256px sidebar + main)
 
-**Topbar:** Biotale logo, breadcrumb, "Share briefing" CTA → `share.html`
+**Topbar:** adapteam.ai logo, breadcrumb, "Share briefing" CTA → `share.html`
 
 **Sidebar sections:**
 - Workspace: Dashboard (active), AI Discovery, Market Intelligence
@@ -149,13 +144,13 @@ Results show: gap statement, 5–10 use cases, workflow chain, build plan accord
 
 ---
 
-## workbench.html (Biotale core)
+## workbench.html (adapteam.ai core)
 
 **Purpose:** 9-tab AI use case development IDE.
 
 **Active use case:** Payroll Support Automation (score 95, Finance, Cost Bleed)
 
-**Topbar:** Navy background, Biotale logo, breadcrumb, status dot (live), Run Agent CTA
+**Topbar:** Navy background, adapteam.ai logo, breadcrumb, status dot (live), Run Agent CTA
 
 **Left nav (200px):** Section labels + nav items with emoji icons and count badges
 
@@ -267,108 +262,8 @@ Full briefing document shown as if the CFO received it:
 - Financial table (3-year)
 - Urgency statement
 - Stakeholder voting (live tally)
-- Biotale upsell (founding member CTA)
+- adapteam.ai upsell (founding member CTA)
 
 **Toggle:** "Preview as recipient" button switches between modes.
 
 ---
-
-## aris-onboarding.html
-
-**Purpose:** ARIS-branded 5-step process mining discovery. Same structure as Biotale onboarding but themed teal/navy and contextualised around process mining.
-
-### Step 1 — Org profile
-Industry selector (Banking/Insurance/Manufacturing etc.), org size, role, dept, AI goals, process areas grid (KYC, Payments, Loans, P2P, Compliance, O2C)
-
-### Step 2 — AHA: Industry intelligence
-`INDUSTRY_DATA` keys: `Banking`, `Insurance`, `Manufacturing`, `default`
-
-Banking data: 103d onboarding, 39d KYC, 35% rework, −75% reduction possible.
-McKinsey/Fenergo/PWC citations. 4 use case quick cards.
-
-### Step 3 — Objective (optional)
-6 ARIS-specific idea cards: KYC acceleration, mortgage processing, false positives, conformance, rework, case cost.
-
-### Step 4 — Sources
-- Management Consulting (McKinsey, PwC, Fenergo, Gartner, Forrester)
-- ARIS Process Mining Accelerators (Loan, P2P, O2C, Hire-to-Retire, ServiceNow, JIRA)
-- Academic (Stanford HAI, OECD, arXiv, BPM Conference)
-
-### Step 5 — Analysis
-6-step animation → shows 6 `RESULT_UCS` with full data → build plan accordions.
-
-**ARIS sidebar** shows: benchmark bars (−75%, −70%, −25%), registry health, Navin Peiris user block.
-
----
-
-## aris-usecases.html
-
-**Purpose:** ARIS use case registry with BPMN process view and right-panel inspector.
-
-**KPI strip:** 103d TAT, $3.73K case cost, 88.56% conformance, 35% rework (all with targets)
-
-**Discovery phase stepper:** 01 Discovery ● 02 Insights · 03 Change · 04 Business Impact
-
-**6 use cases:**
-| ID | Title | Score | Status |
-|----|-------|-------|--------|
-| uc1 | KYC & Customer Onboarding | 96 | Active |
-| uc2 | Compliance Conformance | 93 | Active |
-| uc3 | False Positive Reduction | 90 | In Review |
-| uc4 | Mortgage Processing | 87 | In Review |
-| uc5 | Purchase-to-Pay (SAP) | 83 | Draft |
-| uc6 | Full Process Intelligence Suite | 78 | Draft |
-
-**Right panel (on card click):**
-- UC summary with colour accent
-- Encourage banner (teal): "X ARIS modules apply"
-- BPMN process visualisation (navy dark)
-- Before/after KPI comparison (red vs teal panels)
-- ARIS modules to deploy (with descriptions)
-- Next actions numbered list
-- Open in Workbench CTA
-
----
-
-## aris-workbench.html
-
-**Purpose:** ARIS process mining IDE. KYC Onboarding use case.
-
-**Status:** Partially built — Discovery, Root Cause, Conformance, Change tabs done. Business Impact tab needs completion.
-
-**Topbar:** Navy, ARIS logo, breadcrumb, Live status dot + "2.48K cases loaded", Trigger Action CTA
-
-**Left nav:** Process Mining section (Discovery, Root Cause Mining, Conformance, Change, Business Impact) + ARIS Suite section (BPMN Editor, KPI Dashboard, Connectors 550+, Notifications) + Quick stats
-
-**UC Hero bar:** Dark navy, Cost Bleed + Invest badges, current KPIs: 103.76d TAT, $3.73K, 35% rework, Score 96
-
-**5 phase tabs:**
-
-**01 Discovery:**
-- 3 KPI cards: TAT 103.76d (with customer/banking breakdown bars), KYC 39.23d (by group A/B/C), $3.73K case cost + false positive/rework
-- Interactive BPMN lanes: Customer / Bank Office / KYC System — nodes clickable with toast
-- Top 8 time-consuming activities bar chart
-- Top 8 expensive activities bar chart
-
-**02 Root Cause Mining:**
-- Finding rows ranked by score (599 isRework, 522 non-compliant rule, 522 non-compliant case, 393 false KYC, etc.)
-- Selected finding detail with distribution chart (24-bar histogram) + AI insight
-- ARIS Recommendation banner → link to Change tab
-
-**03 Conformance:**
-- 4 KPI cards: 568 non-conformant, 1 issue type, +1.37wk impact, 88.56% rate
-- Conformance/fitness bar visualisation
-- Single conformance issue detail: "check of KYC results must not occur after check authorization signatures" — 100% of cases, +1.37wk TAT impact
-- ARIS fix recommendation → link to Change tab
-
-**04 Change & Actions:**
-- 3 action trigger cards with dark code blocks:
-  1. isRework alert → notify compliance lead
-  2. Block: enforce KYC sequence (active)
-  3. Document deadline email alert
-- Each shows ARIS syntax with colour coding (`.kw`, `.val`, `.cmt`)
-
-**05 Business Impact:** *(needs build)*
-- Before/after KPI comparison panels (navy vs teal)
-- Multi-line trend chart (TAT, KYC TAT, False Positive %, Rework %)
-- Analyst quote cards (Forrester, Gartner)

@@ -1,8 +1,8 @@
-/* Biotale shared UI state helpers.
+/* adapteam.ai shared UI state helpers.
    Renders loading skeletons, empty states, and error states into any container.
    Usage:
      UIStates.loading(el, { rows: 3, kind: 'uc-row' });
-     UIStates.empty(el, { icon: '✨', title: 'No use cases yet', body: '...', cta: { label: 'Run discovery', href: 'onboarding.html' } });
+     UIStates.empty(el, { icon: '✨', title: 'No use cases yet', body: '...', cta: { label: 'Run discovery', href: '/onboarding/chat' } });
      UIStates.error(el, { message: 'Could not load use cases', onRetry: () => load() });
 */
 (function () {

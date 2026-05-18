@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Join Biotale — AI Adoption Intelligence</title>
+<title>Join adapteam.ai — AI Adoption Intelligence</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <script
   async
@@ -498,7 +498,7 @@ input:-webkit-autofill:focus {
     <!-- Logo -->
     <div class="lp-logo" style="animation:fadeIn .5s ease .1s both;position:relative;z-index:2">
       <svg width="22" height="28" viewBox="0 0 31.72 40" fill="none"><g clip-path="url(#ll)"><path d="M31.72 19.98c-6.46-6.46-16.98-6.46-23.45 0l-5.85 5.85c-3.23 3.23-3.23 8.47 0 11.7 3.23 3.24 8.47 3.24 11.7 0l17.6-17.55z" fill="#0143FF"/><path d="M31.72 19.98c-6.46 6.47-16.98 6.47-23.45 0l-5.85-5.85c-3.23-3.23-3.23-8.47 0-11.7 3.23-3.24 8.47-3.24 11.7 0l17.6 17.55z" fill="#20CEFE"/><path d="M31.49 19.98c-6.38 6.28-16.63 6.28-23.02 0 6.39-6.28 16.64-6.28 23.02 0z" fill="#01FFFF" stroke="#01FFFF" stroke-width=".28"/></g><defs><clipPath id="ll"><rect width="31.72" height="40" fill="white"/></clipPath></defs></svg>
-      <span class="lp-logo-text">Biotale</span>
+      <span class="lp-logo-text">adapteam.ai</span>
     </div>
 
     <!-- Hero -->
@@ -592,8 +592,8 @@ input:-webkit-autofill:focus {
         <div class="success-icon">✓</div>
         <div class="success-title">You're in.</div>
         <div class="success-sub" id="successMsg">Your account is ready. Your 14-day free trial starts now — no credit card needed.</div>
-        <button class="go-btn" id="goBtn" onclick="window.location='onboarding.html'">
-          Open Biotale
+        <button class="go-btn" id="goBtn" onclick="window.location='/onboarding/chat'">
+          Open adapteam.ai
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9.5 4.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
@@ -700,7 +700,7 @@ input:-webkit-autofill:focus {
         <!-- LOGIN -->
         <div id="loginForm" style="display:none">
           <div class="form-title">Welcome <em>back.</em></div>
-          <div class="form-sub">Sign in to your Biotale workspace.</div>
+          <div class="form-sub">Sign in to your adapteam.ai workspace.</div>
 
           <div class="social-row">
             <button class="social-btn" onclick="socialAuth('Google')">
@@ -740,7 +740,7 @@ input:-webkit-autofill:focus {
           </div>
 
           <button class="submit-btn" id="loginSubmitBtn" onclick="handleLogin()">
-            <span class="btn-text">Sign in to Biotale →</span>
+            <span class="btn-text">Sign in to adapteam.ai →</span>
             <div class="spinner"></div>
           </button>
 
@@ -932,7 +932,7 @@ function handleSignup() {
       const suc = document.getElementById('successScreen');
       document.getElementById('successMsg').textContent =
         `Welcome, ${first}! Check your email for a verification code, then you're in.`;
-      document.getElementById('goBtn').onclick = () => window.location='onboarding.html';
+      document.getElementById('goBtn').onclick = () => window.location='/onboarding/chat';
       suc.classList.add('show');
     }).catch(err => {
       btn.classList.remove('loading');
@@ -1027,13 +1027,13 @@ function socialAuth(provider) {
     window.Clerk.client.signIn.authenticateWithRedirect({
       strategy: strategy,
       redirectUrl: '/auth.html',
-      redirectUrlComplete: '/onboarding.html',
+      redirectUrlComplete: '/onboarding/chat',
     }).catch(err => {
       // If sign-in fails (new user), try sign-up
       window.Clerk.client.signUp.authenticateWithRedirect({
         strategy: strategy,
         redirectUrl: '/auth.html',
-        redirectUrlComplete: '/onboarding.html',
+        redirectUrlComplete: '/onboarding/chat',
       }).catch(e => {
         alert('OAuth error: ' + (e?.errors?.[0]?.message || 'Please try again.'));
       });
@@ -1057,11 +1057,11 @@ const testimonials = [
     name:'Navin Peiris', role:'VP Strategy & AI · Series B SaaS · 1,200 employees', av:'NP', bg:'#0143FF'
   },
   {
-    quote: '"The urgency framing changed everything. Biotale showed our board <strong>what the cost of waiting was.</strong> We closed the budget in one meeting."',
+    quote: '"The urgency framing changed everything. adapteam.ai showed our board <strong>what the cost of waiting was.</strong> We closed the budget in one meeting."',
     name:'Sarah Chen', role:'CFO · Mid-market financial services · 800 employees', av:'SC', bg:'#7C3AED'
   },
   {
-    quote: '"Nothing gave me the <strong>peer deployment data</strong> that Biotale does. Seeing 68 orgs in my segment moving on payroll AI — that was the moment I knew we had to act."',
+    quote: '"Nothing gave me the <strong>peer deployment data</strong> that adapteam.ai does. Seeing 68 orgs in my segment moving on payroll AI — that was the moment I knew we had to act."',
     name:'Marcus Petrov', role:'CTO · Regional enterprise · 3,400 employees', av:'MP', bg:'#0D9668'
   }
 ];

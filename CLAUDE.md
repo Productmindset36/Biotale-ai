@@ -1,34 +1,48 @@
-# Biotale — Project Memory for Claude Code
+# adapteam.ai — Project Memory for Claude Code
 
 > This file is loaded at the start of every Claude Code terminal session.
 > Keep it under 200 lines. Full detail lives in `docs/` — reference with @docs/filename.md.
 
 ---
 
-## What is Biotale?
+## What is adapteam.ai?
 
-**Biotale** is an AI adoption intelligence platform. It helps enterprise buyers discover, justify, and manage AI use cases — surfacing process gaps, ROI framing, and market intelligence in a structured, decision-ready format.
+**adapteam.ai** is an AI adoption intelligence platform. It helps enterprise buyers discover, justify, and manage AI use cases — surfacing process gaps, ROI framing, and market intelligence in a structured, decision-ready format.
 
 - **Pricing:** $10/month · $299 founding member lifetime deal
-- **Stack:** Standalone HTML/CSS/JS — no framework, no bundler
-- **Fonts:** Playfair Display (headings), DM Sans (body), JetBrains Mono (numbers)
-- **Primary persona:** Navin Peiris, VP Strategy & AI · Acme Corporation
+- **Stack:** Next.js 15 App Router · React 19 · Prisma · Clerk · Anthropic SDK · Google Generative AI
+- **Fonts:** DM Serif Display (headings), DM Sans (body), JetBrains Mono (numbers)
+- **Primary persona:** Navin Peiris, VP Technology & Data Insights · AAA Texas (Auto Club Enterprises). Demo data is themed around the American Automobile Association federation — see `company/AAA.md` for the source narrative (Capacity + DXC ERS triage, Salesforce Agentforce dispatch, CSAA / NetSuite, Darktrace Antigena, Norton 360, AAR network, Round Rock TX branch).
 
 ---
 
-## Two Product Lines
+## Workspace structure (per PRD)
 
-### 1. Biotale (core)
-AI use case discovery for any enterprise. Blue (#0143FF) + light theme.
+The post-login workspace is built around a four-section lifecycle: **Plan → Design → Execute**, with **AI Registry** as the persistent reference layer.
 
-### 2. ARIS / Software AG variant
-Process mining flavour themed around ARIS Process Mining.
-Teal (#00A896) + Navy (#0D1B3E) design system.
-Based on real ARIS banking demo KPIs: 103d TAT, $3.73K case cost, 88.56% conformance, 35% rework, 9% false positive.
+```
+Plan  →  Design  →  Execute
+            ↕
+        AI Registry
+```
+
+Routes:
+
+```
+/dashboard
+/plan/{discover,research,invest}
+/registry
+/design/{govern,build,context,adopt}    ← unlocks after a use case is selected
+/execute/{prototype,solution}            ← unlocks after Design phases complete
+```
+
+Marketing pages stay as static HTML in `/public`: `landing.html`, `auth.html`, `onboarding.html`, `share.html`.
 
 ---
 
-## Colour tokens — Biotale (core)
+## Colour tokens
+
+Single source of truth: `app/globals.css`.
 
 ```css
 --bg:#F4F5F7;  --white:#FFFFFF;  --muted:#ECEEF2;  --muted2:#F8F9FA;
@@ -44,78 +58,53 @@ Based on real ARIS banking demo KPIs: 103d TAT, $3.73K case cost, 88.56% conform
 --t1:#111827;  --t2:#4B5563;  --t3:#9CA3AF;  --t4:#D1D5DB;
 ```
 
-## Colour tokens — ARIS variant
+---
 
-```css
---teal:#00A896;  --teal-bg:#E6F7F5;  --teal-d:#007A6E;
---navy:#0D1B3E;  --navy2:#1A2B52;  --navy3:#243260;
-/* same red/amber/purple/blue as Biotale core */
---t1:#0D1B3E;  --t2:#3D4F6E;  --t3:#8A97AE;  --t4:#C5CCD8;
-```
+## Page roster
+
+| Route / file | Purpose |
+|---|---|
+| `public/landing.html` | Marketing homepage, founding-member pricing |
+| `public/auth.html` | Signup/login split-screen (Clerk) |
+| `public/onboarding.html` | 5-step org profiling flow |
+| `app/(workspace)/dashboard` | Command centre, "resume where you left off" |
+| `app/(workspace)/plan/discover` | Pain mapping → live signal extraction → quadrant placement |
+| `app/(workspace)/plan/research` | Market benchmarks, peer adoption, competitive context |
+| `app/(workspace)/plan/invest` | NPV/IRR investment case + stakeholder voting + use-case repository |
+| `app/(workspace)/registry` | AI Registry — use cases, agents, tools, models |
+| `app/(workspace)/design/govern` | Compliance plan, risk register, guardrails |
+| `app/(workspace)/design/build` | Business + technical blueprint, build canvas |
+| `app/(workspace)/design/context` | Operating model — people, costs, metrics, support |
+| `app/(workspace)/design/adopt` | Stakeholder map, comms plan, literacy plan, timeline |
+| `app/(workspace)/execute/prototype` | Agentic workbench — runs, test suite, eval, prompts |
+| `app/(workspace)/execute/solution` | Generated PRD, project plan, deployment spec |
+| `public/share.html` | CFO briefing export/share |
 
 ---
 
-## All Pages
+## Workspace state model
 
-| File | Purpose | Status |
-|------|---------|--------|
-| `landing.html` | Marketing homepage, founding member pricing | ✅ Done |
-| `auth.html` | Signup/login split-screen | ✅ Done |
-| `onboarding.html` | 5-step AI discovery flow (Biotale) | ✅ Done |
-| `dashboard.html` | Command centre, KPI strip, pipeline, activity | ✅ Done |
-| `workbench.html` | 9-tab AI IDE (Biotale) | ✅ Done |
-| `ai-registry.html` | Pick-and-choose agents/tools/models marketplace | ✅ Done |
-| `market-intelligence.html` | Use case cards with urgency bands | ✅ Done |
-| `investment-case.html` | Board-ready NPV/IRR case with voting | ✅ Done |
-| `share.html` | CFO briefing share flow | ✅ Done |
-| `aris-onboarding.html` | ARIS 5-step process mining discovery | ✅ Done |
-| `aris-usecases.html` | ARIS use case registry with BPMN view | ✅ Done |
-| `aris-workbench.html` | ARIS process mining IDE (5-phase) | 🚧 Partial |
+Prototype-grade persistence via **localStorage** with a `__ws_active` cookie mirror so server-rendered components (the Sidebar) can determine Design/Execute lock state on first paint.
 
----
+Key files:
+- `lib/workspace-state.ts` — typed accessors, cookie sync, completion tracking
+- `lib/hooks/useWorkspaceState.ts` — React hook with `storage`-event sync
+- `lib/agent-prompts.ts` — prompt templates for the 8 workspace AI agents
+- `app/api/agent/route.ts` — generic dispatcher: `{ agent, useCaseId, inputs }`
 
-## Page flow / routing
-
-```
-landing.html
-  └─ auth.html
-       └─ [new user] onboarding.html → dashboard.html
-       └─ [returning] dashboard.html
-            ├─ ai-registry.html
-            ├─ workbench.html
-            ├─ investment-case.html
-            ├─ market-intelligence.html
-            └─ share.html
-
-ARIS variant:
-  aris-onboarding.html → aris-usecases.html → aris-workbench.html
-```
+Phases: `discover`, `research`, `invest`, `govern`, `build`, `context`, `adopt`, `prototype`, `solution`.
 
 ---
 
 ## Key design rules — never break these
 
-1. **All backgrounds are light** — white or #F4F5F7. No dark backgrounds except the ARIS sidebar (navy) and the Workbench topbar (navy).
+1. **All backgrounds are light** — white or #F4F5F7.
 2. **Text tokens:** use `--t1/t2/t3/t4` — never hardcode greys.
 3. **Animations:** `fadeUp`, `slideRight`, `barGrow`, `pulse` — always use `var(--ease)`.
-4. **Persona:** All references are **Navin Peiris**, VP Strategy & AI · Acme Corp. Avatar initials: `NP`.
-5. **No frameworks** — vanilla HTML/CSS/JS only. Google Fonts via CDN.
+4. **Persona:** All references are **Navin Peiris**, VP Technology & Data Insights · AAA Texas (Auto Club Enterprises). Avatar initials: `NP`. The fictional org is the Round Rock, TX branch operating under the AAA federation alongside CSAA Insurance, AAR network, and AAA Inc (Heathrow, FL). See `company/AAA.md` for the canonical narrative.
+5. **Brand text:** Always lowercase **`adapteam.ai`**.
 6. **Urgency bands:** Cost Bleed (red/bleed), Falling Behind (blue), Ops Ceiling (purple), Double-Sided Risk (amber), Talent Hemorrhage (green), Moonshot (gold).
-
----
-
-## ARIS KPIs (from real documents)
-
-| Metric | Current | Target | Source |
-|--------|---------|--------|--------|
-| Onboarding TAT | 103.76d | 25d (−75%) | McKinsey / ARIS Demo |
-| KYC TAT | 39.23d | 15d (−70%) | Fenergo / ARIS Demo |
-| Case cost | $3.73K | $2.5K (−25%) | Fenergo |
-| Conformance rate | 88.56% | 99% | ARIS Demo |
-| Non-conformant cases | 568 | <50 | ARIS Demo |
-| Rework rate | 35% | <10% | ARIS Demo |
-| False positive rate | 9% | <3% | ARIS Demo |
-| KYC cost range | $1,500–$3,500 | — | Fenergo |
+7. **Workspace nav is a single component** — `app/(workspace)/_components/Sidebar.tsx`. Don't hardcode sidebar HTML in pages.
 
 ---
 
@@ -123,5 +112,6 @@ ARIS variant:
 
 - @docs/design-system.md — full CSS token reference, component patterns
 - @docs/pages.md — detailed spec for every page
-- @docs/aris.md — ARIS variant context, KPIs, use cases
-- @docs/use-cases.md — all 5 Biotale + 6 ARIS use cases with full data
+- @docs/use-cases.md — seed use cases with full data
+- @adapteam-workspace-prd.md — full workspace PRD
+- @adapteam-workspace-sidebar.md — sidebar navigation spec

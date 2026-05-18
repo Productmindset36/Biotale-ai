@@ -1,6 +1,6 @@
-# Biotale — All Use Cases Reference
+# adapteam.ai — All Use Cases Reference
 
-## Biotale Core Use Cases (5)
+## adapteam.ai Core Use Cases (5)
 
 Used across: `onboarding.html`, `dashboard.html`, `workbench.html`, `ai-registry.html`, `investment-case.html`, `share.html`
 
@@ -157,125 +157,7 @@ Application (📝) → Resume Parser (📄) → Fit Scoring (🤖) → Bias Audi
 
 ---
 
-## ARIS Use Cases (6)
-
-Used in: `aris-onboarding.html`, `aris-usecases.html`, `aris-workbench.html`
-
----
-
-### ARIS-UC1 — KYC & Customer Onboarding Transformation
-
-| Field | Value |
-|-------|-------|
-| ID | `uc1` |
-| Title | KYC & Customer Onboarding Transformation |
-| Urgency | Cost Bleed | Colour: #DC2626 |
-| Quadrant | Invest |
-| Status | Active |
-| Score | 96 |
-| Team | Banking Ops |
-| Year 1 | −75% TAT |
-| Payback | 6.2mo |
-| IRR | 142% |
-| NPV | $6.8M |
-| Phase | Insights (step 2) |
-| Conformance | 88.6% |
-
-**Before:** TAT 103d, Cost $3.73K, Rework 35%, FP 9%
-**After:** TAT 25d, Cost $2.5K, Rework 8%, FP 3%
-
-**Gap statement:** Corporate onboarding averages 103 days. Root Cause Miner identified rework in document collection (29%) and 4-eyes review bottleneck (21%) as primary drivers. 518 cases declined due to incomplete processing.
-
-**BPMN lanes:**
-- Customer: Apply → Submit docs (⟲ 29% rework)
-- Bank Office: KYC Scoring (failures) → 4-eyes review (14.2d) → Check identity → Txn analysis (SKIP 20%)
-- KYC System: Load KYC data → Risk rating → Source wealth (SKIP 15%) → Onboarded (71.3%)
-
-**ARIS modules:** Process Discovery, Root Cause Miner, Conformance Check, Action Trigger
-
-**Next actions:**
-1. Deploy ARIS Process Mining on KYC event log
-2. Run Root Cause Miner: filter TAT > 103 days
-3. Identify top 3 bottleneck activities
-4. Set action trigger: alert when document collection > 14 days
-
-**Source citations:** McKinsey 2024 + Fenergo KYC Report
-
----
-
-### ARIS-UC2 — Compliance Conformance Monitoring
-
-| Field | Value |
-|-------|-------|
-| ID | `uc2` |
-| Score | 93 |
-| Payback | 7.4mo | IRR 128% | NPV $5.2M |
-| Conformance | 88.56% |
-
-**Issue:** "check of KYC results must not occur after check autorization signatures"
-- 568 cases (100% of non-conformant)
-- +1.37wk TAT impact (2.99mo → 3.31mo)
-- −0.05 activities per case
-
-**ARIS fix:** Block authorization signatures step until KYC results check completed. Expected: +10.3% conformance, −$780K/yr.
-
----
-
-### ARIS-UC3 — False Positive & KYC Cost Reduction
-
-| Field | Value |
-|-------|-------|
-| ID | `uc3` |
-| Score | 90 |
-| Payback | 8mo | IRR 115% | NPV $4.1M |
-
-**Root causes:**
-- "identify source of wealth" skipped in 15% of cases
-- "perform transaction analysis" skipped in 20% of cases
-- Both correlate at 83% with false positive outcomes
-
-**Industry benchmark:** KYC review costs $1,500–$3,500 for 65% of banks (Fenergo). Current: $2,000 avg → target $1,500 (−25%).
-
----
-
-### ARIS-UC4 — Mortgage Processing Acceleration
-
-| Field | Value |
-|-------|-------|
-| ID | `uc4` |
-| Score | 87 |
-| Payback | 9.1mo | IRR 98% | NPV $3.4M |
-
-**McKinsey benchmark:** 46-day average US mortgage. 15–40% shorter with process automation.
-**ARIS Loan Application Accelerator** — pre-built, deploys in days.
-
----
-
-### ARIS-UC5 — Purchase-to-Pay Optimisation (SAP)
-
-| Field | Value |
-|-------|-------|
-| ID | `uc5` |
-| Score | 83 | Quadrant: Harvest |
-| Payback | 11mo | IRR 88% | NPV $2.9M |
-
-**ARIS P2P SAP Accelerator** — pre-built KPIs, activity classifications, benchmark comparisons. Zero custom configuration.
-
----
-
-### ARIS-UC6 — Full Process Intelligence Platform
-
-| Field | Value |
-|-------|-------|
-| ID | `uc6` |
-| Score | 78 | Quadrant: Moonshot |
-| Payback | 16mo | IRR 74% | NPV $14.5M |
-
-All core processes: KYC + P2P + Loan + Compliance. 550+ connectors. Unified dashboards. Cross-process conformance. Process Intelligence CoE.
-
----
-
-## Investment Case — Key Numbers (Biotale Core)
+## Investment Case — Key Numbers (adapteam.ai Core)
 
 | Metric | Value |
 |--------|-------|
@@ -311,7 +193,7 @@ All core processes: KYC + P2P + Loan + Compliance. 550+ connectors. Unified dash
 
 ---
 
-## Org Health Metrics (Biotale Dashboard)
+## Org Health Metrics (adapteam.ai Dashboard)
 
 | Metric | Value | Target |
 |--------|-------|--------|
@@ -327,10 +209,10 @@ All core processes: KYC + P2P + Loan + Compliance. 550+ connectors. Unified dash
 
 | ID | Name | Type | Provider | Price |
 |----|------|------|----------|-------|
-| mkt-ag1 | Document Q&A Agent | RAG | Biotale Labs | Free |
+| mkt-ag1 | Document Q&A Agent | RAG | adapteam.ai Labs | Free |
 | mkt-ag2 | Multi-Language NLU | NLU | LinguaAI | $49/mo |
 | mkt-ag3 | Guardrail Sentinel | Safety | SafeAI Co | $29/mo |
-| mkt-ag4 | Smart Summarizer | Generative | Biotale Labs | Free |
+| mkt-ag4 | Smart Summarizer | Generative | adapteam.ai Labs | Free |
 | mkt-ag5 | Anomaly Detector | ML | DataSense | $99/mo |
 | mkt-ag6 | Contract Extractor | Vision | LexAI | $79/mo |
 
@@ -338,12 +220,12 @@ All core processes: KYC + P2P + Loan + Compliance. 550+ connectors. Unified dash
 
 | ID | Name | Type | Provider | Price |
 |----|------|------|----------|-------|
-| mkt-tl1 | Slack Notifier | Notification | Biotale Labs | Free |
+| mkt-tl1 | Slack Notifier | Notification | adapteam.ai Labs | Free |
 | mkt-tl2 | Salesforce CRM Sync | Integration | CloudBridge | $59/mo |
 | mkt-tl3 | PDF Parser Pro | Document | DocAI | $39/mo |
 | mkt-tl4 | Vector Store (Pinecone) | Data | Pinecone | Usage |
 | mkt-tl5 | Email via SendGrid | Communication | Twilio | Free tier |
-| mkt-tl6 | Webhook Router | Integration | Biotale Labs | Free |
+| mkt-tl6 | Webhook Router | Integration | adapteam.ai Labs | Free |
 
 ## Marketplace Models (AI Registry — External)
 
