@@ -1,10 +1,20 @@
 # Adapteam AI — Adoption Page Spec (`skill-adoption.md`)
 
-**Module:** Design → Adopt
-**Version:** 0.1 (draft, post-brainstorm)
+**Module:** Design → Adopt (the *Sell* arc, runs in parallel with Sense + Shape + Ship)
+**Version:** 0.2 (post-build, workflow-shaped)
 **Owner:** Product
-**Date:** 2026-05-19
-**Status:** Spec ready for implementation planning
+**Date:** 2026-05-20
+**Status:** v1 shipped behind feature flag. Spec now reads as the living workflow blueprint — Step / Sub-step / Status. Add new sub-steps as the product grows.
+**Sibling doc:** [`adapteam-workspace-workflow.md`](./adapteam-workspace-workflow.md) — the full workspace workflow (Sense → Shape → Sell → Ship). This file is the deep-dive on the Sell arc.
+
+**Status legend used throughout:**
+
+| Symbol | Meaning |
+|---|---|
+| ✅ | Shipped in v1 |
+| 🟡 | Partial — data model or surface exists but one or more sub-pieces are stubbed |
+| ⬜ | Planned for v1.1 — has a clear owner and a clear definition of done |
+| 🔮 | Future — known extension point, not committed to a milestone |
 
 ---
 
@@ -80,6 +90,244 @@ The current workspace sidebar is two levels deep (Design → Adopt). Going three
 **Inbox vs Activity — kept separate on purpose**
 
 Inbox is the *actionable* slice — what needs the owner's decision. Its count badge should always represent "real work to do." Activity is the *informational* slice — what has happened, including things you don't need to act on. Collapsing them into one stream destroys the Inbox count as a signal.
+
+---
+
+## 3b. The Adoption Workflow — Steps & Sub-steps
+
+This is the protagonist's actual journey, broken into **12 steps** with sub-steps under each. Status tags use the legend at the top of the doc. New sub-steps get added to existing steps as scope grows; new steps get added when a new phase of the journey appears (e.g. *Hand off to Execute* didn't exist in v0 and now does).
+
+**Treat this section as the single source of truth for what's built vs what's next.** Other sections describe the model; this section describes the work.
+
+---
+
+### Step 1 — Pick a use case to champion
+
+The protagonist enters the workspace and chooses (or is assigned) a case to drive.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 1.1 | Pick from the sidebar use-case picker (demo + user-created) | User | ✅ |
+| 1.2 | Mint a new user-created use case (`uc_user_…`) and drop into Discover | User | ✅ |
+| 1.3 | Switch between cases — workspace state refreshes everywhere | User | ✅ |
+| 1.4 | Toggle Demo ↔ Real data mode (cookie + localStorage) | User | ✅ |
+| 1.5 | Assign explicit owner record (single-owner today) | System | 🟡 |
+| 1.6 | Co-owner / delegate handoff | User | 🔮 |
+| 1.7 | Owner transfer / revoke | Admin | 🔮 |
+
+---
+
+### Step 2 — Build the pitch (8 phase slots + hero + open questions)
+
+The pitch is the spine. Each phase agent contributes one line; the owner edits, locks, or refills.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 2.1 | Write the **hero couplet** — problem + use case in 2 sentences | User | ✅ |
+| 2.2 | Slot 1 · **Hook** (from Discover phase) | User · Agent suggest 🔮 | ✅ |
+| 2.3 | Slot 2 · **Validation** (Research) | User · Agent suggest 🔮 | ✅ |
+| 2.4 | Slot 3 · **Numbers** (Invest) | User · Agent suggest 🔮 | ✅ |
+| 2.5 | Slot 4 · **Compliance** (Govern) | User · Agent suggest 🔮 | ✅ |
+| 2.6 | Slot 5 · **Architecture** (Build) | User · Agent suggest 🔮 | ✅ |
+| 2.7 | Slot 6 · **Operating** (Context) | User · Agent suggest 🔮 | ✅ |
+| 2.8 | Slot 7 · **Coalition** snapshot (auto-derive from endorsements) | System | 🟡 |
+| 2.9 | Slot 8 · **Readiness** (Solution) | User · Agent suggest 🔮 | ✅ |
+| 2.10 | Write 1–3 **Open Questions** (honesty signal) | User | ✅ |
+| 2.11 | **Lock** a slot the owner has frozen — agent can't overwrite | User | ⬜ |
+| 2.12 | **Slot version history** (every change preserved) | System | 🔮 |
+| 2.13 | Phase-agent autofill — `pitchLine ≤ 140 chars` on every run | Agent | ⬜ |
+| 2.14 | Per-language pitches (EN/ES/PT for federation) | User · Agent | 🔮 |
+
+---
+
+### Step 3 — Generate the canonical 1-pager (live preview)
+
+A single component renders the pitch as a 1-pager in three modes: workspace preview, full Pitch route, public share view.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 3.1 | Render hero · why-it-works · posture rows · coalition · open questions | System | ✅ |
+| 3.2 | Show completion progress (e.g. *5/8 slots filled*) | System | ✅ |
+| 3.3 | Empty slots show *"Fill from [phase]"* CTA back to the owning route | System | ✅ |
+| 3.4 | Honest *Open Questions* section — public, not optional | System | ✅ |
+| 3.5 | Auto-derived coalition line (faces + sponsor + champions) | System | 🟡 |
+| 3.6 | "Refined by feedback" badge on slots updated via an Applied refinement | System | 🟡 |
+| 3.7 | Inline suggest-edit on slots (Google Docs–style) | User | ⬜ |
+
+---
+
+### Step 4 — Share the pitch
+
+Generate the colleague-facing surface and the audience-shaded artifacts.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 4.1 | Mint a signed HMAC share link (`/share/[caseId]?token=…`) | User | ✅ |
+| 4.2 | Pick share scope (view / comment / endorse) | User | ✅ |
+| 4.3 | Copy link to clipboard | User | ✅ |
+| 4.4 | Slack card artifact (60 words + inline CTAs format) | System | ✅ |
+| 4.5 | Email 1-pager artifact | System | ✅ |
+| 4.6 | Executive briefing (CFO framing — payback-first) | System | ✅ |
+| 4.7 | 5-slide deck | System | ✅ |
+| 4.8 | Real Slack integration — post card with React/Comment buttons inline | System | ⬜ |
+| 4.9 | Real email integration — outbound digest send | System | ⬜ |
+| 4.10 | Revoke / rotate an issued share link | User | ⬜ |
+| 4.11 | Per-recipient analytics — opened, reacted, ignored | System | 🔮 |
+| 4.12 | Scheduled refresh-send (e.g. weekly digest) | User | 🔮 |
+| 4.13 | PDF export of executive briefing | System | 🔮 |
+
+---
+
+### Step 5 — Build the coalition
+
+Surface the right people, draft the message, track who's been contacted.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 5.1 | Show **Minimum Viable Coalition** — 6 required slots | System | ✅ |
+| 5.2 | Per-case candidate cards (5–8) with role, why-them, ADKAR, draft | System | ✅ |
+| 5.3 | One-click *Copy + mark as sent* (records an endorsement) | User | ✅ |
+| 5.4 | Edit the drafted message inline before copy | User | ✅ |
+| 5.5 | Auto-suggest candidates from real Slack/directory metadata | System | 🔮 |
+| 5.6 | Track ADKAR progression dynamically (today: static tag) | System | 🔮 |
+| 5.7 | "Talk to X next, because…" — agent-driven contextual recommendation | Agent | ⬜ |
+| 5.8 | Cross-case coalition reuse — *"these 6 endorsed your last UC, pre-invite?"* | System | 🔮 |
+
+---
+
+### Step 6 — Receive feedback from colleagues
+
+The public 1-pager captures four kinds of input: reactions, votes, comments, endorsements.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 6.1 | Whole-case reactions 👍 🤔 👎 | Colleague | ✅ |
+| 6.2 | Section-anchored comments | Colleague | ✅ |
+| 6.3 | Section votes — FOR / AGAINST / NEEDS WORK | Colleague | 🟡 (model done, share UI is whole-case only) |
+| 6.4 | Whole-case endorsement with optional pull-quote | Colleague | ✅ |
+| 6.5 | Section-scoped endorsement (e.g. "I back the architecture") | Colleague | 🟡 |
+| 6.6 | Co-own / sponsor / pilot commitment | Colleague | ✅ |
+| 6.7 | Suggest-edit (named collaborators only) | Colleague | ⬜ |
+| 6.8 | Inline identity form on first interaction (replaces `window.prompt`) | System | ⬜ |
+| 6.9 | Anonymous early-stage reactions (named only at endorse) | Colleague | 🔮 |
+| 6.10 | Email digest to owner (daily / weekly) | System | ⬜ |
+| 6.11 | Per-section thread depth + nested replies | Colleague | 🔮 |
+
+---
+
+### Step 7 — Decide on each piece of feedback (Inbox)
+
+Owner-sovereign. Three visible buckets, six internal states. The UI hides the state machine; the model preserves it.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 7.1 | Three-bucket pipeline — *Needs decision → With the agent → Done* | System | ✅ |
+| 7.2 | Default-land on *Needs decision* | System | ✅ |
+| 7.3 | Section-labels humanised (`§ numbers` → *The Numbers*) | System | ✅ |
+| 7.4 | Per-comment actions: *Send to agent · Mark done · Dismiss…* | User | ✅ |
+| 7.5 | Reactions/votes one-click *Mark seen* | User | ✅ |
+| 7.6 | **Dismiss requires a public one-line reason** | User | ✅ |
+| 7.7 | Bulk-action across multiple items (multi-select + Apply / Dismiss / Send) | User | ⬜ |
+| 7.8 | Undo last action (5-sec toast) | System | ⬜ |
+| 7.9 | Keyboard shortcuts (j/k to navigate, a / d / s for action) | User | 🔮 |
+| 7.10 | Filter by author, section, age | User | ⬜ |
+| 7.11 | Saved views (e.g. "all CFO comments") | User | 🔮 |
+
+---
+
+### Step 8 — Refine the case via Adoption Agent
+
+The agent clusters Cleared feedback and proposes a refinement per affected section. Owner approves / edits / rejects.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 8.1 | Agent reads all Cleared comments for the case | Agent | ✅ |
+| 8.2 | Group by `section` — deterministic clustering for v1 | Agent | ✅ |
+| 8.3 | Draft a proposed paragraph per cluster, citing source Feedback IDs | Agent | ✅ |
+| 8.4 | Owner Approves → slot updated; sources marked `applied` | User | ✅ |
+| 8.5 | Owner Edits before approving → editable text replaces draft | User | ✅ |
+| 8.6 | Owner Rejects → sources returned to `cleared`, no slot change | User | ✅ |
+| 8.7 | LLM-backed embedding clustering (replace deterministic v1) | Agent | ⬜ |
+| 8.8 | Agent learns from owner edits (write back as preference) | Agent | 🔮 |
+| 8.9 | Multi-section proposal — when feedback affects 2+ slots at once | Agent | 🔮 |
+| 8.10 | Whole-pitch rewrite mode — agent reworks the hero couplet | Agent | 🔮 |
+| 8.11 | Show "agent confidence" per proposal | Agent | ⬜ |
+
+---
+
+### Step 9 — Track legitimacy (Acknowledgement Score + decay)
+
+Composite score with per-signal half-life, calibrated against a federation baseline.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 9.1 | Weighted composite — reactions / votes / comments / endorse / sponsor | System | ✅ |
+| 9.2 | Decay applied — 30d / 60d / 90d / never | System | ✅ |
+| 9.3 | Score vs federation baseline (currently hard-coded to 100) | System | 🟡 |
+| 9.4 | Coalition mosaic — 12 faces + pull-quotes above the fold | System | ✅ |
+| 9.5 | Surface endorsements within 14 days of half-life | System | ✅ |
+| 9.6 | One-click *Send refresh ping* | User | ✅ |
+| 9.7 | Per-phase baseline calibration (Plan vs Design vs Execute) | System | ⬜ |
+| 9.8 | Per-org baseline calibration (federation entity–specific) | System | 🔮 |
+| 9.9 | Cross-case portfolio score comparison | System | 🔮 |
+| 9.10 | Sentiment-weighted score (NLP on comment bodies) | System | 🔮 |
+
+---
+
+### Step 10 — Earn the next conversation
+
+The dashboard's Next Move CTA composes from completion + score + coalition state.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 10.1 | Recommended Next Move card on Overview | System | ✅ |
+| 10.2 | Deterministic rules — fill pitch → run agent → refresh endorsements → take to CFO | System | ✅ |
+| 10.3 | Threshold gates — *Take to CFO* unlocks at score ≥ 60 + 6 slots filled | System | ✅ (advisory) |
+| 10.4 | Enforce gates (block Execute until score ≥ X) — soft default OFF | System | ⬜ |
+| 10.5 | Celebrate threshold crossings with a one-shot toast | System | ⬜ |
+| 10.6 | Auto-generate executive briefing for the next meeting | System | ✅ |
+| 10.7 | Calendar integration — schedule the CFO conversation | User | 🔮 |
+| 10.8 | Agent-composed Next Move (replaces deterministic logic) | Agent | 🔮 |
+
+---
+
+### Step 11 — Watch the case mature (Activity)
+
+Visible biography of the case. Today: chronological stream + decay panel. Tomorrow: more analytics.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 11.1 | Chronological stream of feedback + endorsement events | System | ✅ |
+| 11.2 | Decay-risk panel with one-click ping | System | ✅ |
+| 11.3 | Refinement history — timeline of edits + driving feedback | System | 🟡 (state tracked, dedicated UI 🔮) |
+| 11.4 | Per-section heat map — where the case is being shaped | System | 🔮 |
+| 11.5 | Per-contributor stats — top engagers | System | 🔮 |
+| 11.6 | Case versioning — diff between versions | System | 🔮 |
+| 11.7 | Activity export (CSV / JSON) | User | 🔮 |
+
+---
+
+### Step 12 — Hand off to Execute
+
+The PRD / project plan / handoff pack draws from the pitch, not the raw Discover output.
+
+| # | Sub-step | Owner | Status |
+|---|---|---|---|
+| 12.1 | Score-based gate visible (advisory in v1) | System | ✅ |
+| 12.2 | Configurable enforcement (per-org) | Admin | ⬜ |
+| 12.3 | Solution Agent pulls from pitch slots (today: Discover output) | Agent | 🟡 |
+| 12.4 | Generate engineering handoff pack | Agent | ⬜ |
+| 12.5 | Lock the case (read-only post-handoff) | System | ⬜ |
+| 12.6 | Use-case fork — clone a deployed case for a new federation entity | User | 🔮 |
+| 12.7 | Post-deployment retro pulled back into the case | User | 🔮 |
+
+---
+
+### Where complexity gets added
+
+When new product surfaces appear, drop them into the right Step (or open a new Step) using the same Sub-step / Owner / Status table. The benefit of the workflow shape: every new feature has an obvious home and a status next to it.
+
+If a sub-step touches multiple steps (e.g. a notification system that affects Steps 6 + 7 + 10), document it once under its primary step and cross-reference.
 
 ---
 
@@ -203,13 +451,23 @@ The page is alive — it moves.
 
 ## 8. Feedback lifecycle (owner-sovereign, agent-assisted)
 
-GitHub PR semantics, applied to ideas. Every feedback item passes through five states:
+GitHub PR semantics, applied to ideas. Six internal states; the UI presents three buckets so the owner never sees the state machine as jargon.
 
 ```
    Open ─→ Acknowledged ─→ Cleared ─→ Agent-proposed ─→ Applied
                               │
                               └→ Dismissed-with-reason
 ```
+
+**Internal states ↔ Inbox bucket mapping**
+
+| Bucket (Inbox UI) | Internal states it groups |
+|---|---|
+| **Needs your decision** | `open` + `acknowledged` |
+| **With the agent** | `cleared` + `agent-proposed` |
+| **Done** | `applied` + `dismissed` |
+
+The three-bucket pipeline is the surface; the six states remain in the data model for audit / future surfacing.
 
 | State | Owner action | Public visibility |
 |---|---|---|
@@ -371,21 +629,54 @@ The Adoption Agent runs on demand (owner clicks "Process feedback" or "Refresh n
 
 ---
 
-## 13. Out of scope for v1
+## 13. Out of scope for v1 (status: shipped vs deferred)
 
-- Public-internet sharing (initially internal-only share links)
-- Anonymous endorsements (named only — endorsement is on the record)
-- Multi-tenant collaboration across federation entities (single-org first)
-- Inline rich-text editing of the case from the 1-pager (suggest-edit only)
-- Sentiment trend chart over time (v1.1)
-- Cross-case coalition reuse ("these 6 endorsed your last UC — pre-invite them?") — v1.1
-- Real Slack / email integration in `real` mode (v1 ships demo-mode flows; integration is a follow-on)
+**Shipped in v1 (demo-grade, localStorage-backed):**
+
+- HMAC-signed share link with three scopes (view / comment / endorse)
+- Reactions, section-anchored comments, whole-case endorsements
+- Six-state feedback machine, three-bucket Inbox UI, dismissal-with-reason
+- Deterministic clustering by the Adoption Agent
+- Acknowledgement Score with decay (30 / 60 / 90 day half-lives)
+- Coalition mosaic + Minimum Viable Coalition + candidate routing
+- Activity stream + decay-risk panel with refresh ping
+- Artifact factory (Slack / email / exec / 5-slide-deck — plain text)
+- Welcome card + WhyCard onboarding pattern on every Adopt route
+
+**Deferred to v1.1 (planned, ⬜ in workflow):**
+
+- Real Slack integration (post card with React/Comment buttons)
+- Real email integration (digest / outbound send)
+- Inline identity form on the share page (replaces `window.prompt`)
+- Suggest-edit (Google Docs–style) for named collaborators
+- Bulk actions in Inbox + undo + keyboard shortcuts
+- Phase-agent autofill of pitch slots (`pitchLine ≤ 140 chars` on every agent run)
+- LLM-backed embedding clustering (current: deterministic by section)
+- PDF generation for the executive briefing
+- Threshold-gate enforcement (today: advisory only)
+- Celebration toasts on threshold crossings
+- Per-org and per-phase score baselines
+
+**Future / 🔮 — known extension points, not committed:**
+
+- Multi-tenant collaboration across federation entities
+- Anonymous early-stage reactions (named only at endorse)
+- Cross-case coalition reuse + portfolio score comparison
+- Use-case forking + case versioning
+- Multi-language pitches
+- Sentiment-weighted score (NLP on comments)
+- Per-section heat map + per-contributor stats
+- Calendar / scheduling integration for the next conversation
+- Agent learns from owner edits
 
 ---
 
-## 14. Step-by-step implementation plan
+## 14. Implementation status (originally: step-by-step plan)
 
-Ordered by precedence. Each step lists artifacts touched, agents involved, and the success check that proves the step is done.
+All 14 steps from the original v0.1 plan are now shipped except where noted. The forward-looking work has migrated into the §3b workflow as ⬜ / 🔮 sub-steps. This section is kept for the audit trail — it tells the story of how v1 was built.
+
+**Status summary:** Step 0 ✅ · Step 1 ✅ · Step 2 ✅ (per-route, not sidebar drawer) · Step 3 ✅ · Step 4 ✅ · Step 5 ✅ · Step 6 ✅ · Step 7 ✅ · Step 8 ✅ (deterministic clustering for v1) · Step 9 ✅ · Step 10 ✅ (HTML preview; PDF deferred) · Step 11 ✅ · Step 12 🟡 (advisory only) · Step 13 ✅
+
 
 ### Step 0 — Route scaffolding + sub-nav
 
@@ -585,15 +876,58 @@ Ordered by precedence. Each step lists artifacts touched, agents involved, and t
 
 ---
 
-## 15. Open decisions (mark before code)
+## 15. Open decisions (still open)
 
-1. **Score thresholds.** Numbers above are placeholders. Calibrate against AAA seed once the score engine runs.
-2. **Share link auth tier.** SSO-required for endorse is the default; if it kills participation, fall back to verified-email endorsement.
-3. **Real-mode coalition source.** Slack / email scan is invasive. Default to opt-in per use case, surfaced clearly during the protagonist's first share action.
-4. **Decay half-life.** 30 / 60 / 90 are starting points. Watch federation-wide ageing data once a few cases ship.
+1. **Score thresholds.** Numbers in §9 are placeholders. Calibrate against AAA seed and the first real use cases. Probably a v1.1 task — once the federation has 5+ shipped cases, the baseline becomes empirical.
+2. **Share link auth tier.** Currently view/comment/endorse are all token-gated only — no Clerk gate. Decide whether endorse requires SSO before any real-org rollout.
+3. **Real-mode coalition source.** Slack/email scan is invasive. Default opt-in per case, with a transparent first-share consent prompt. Not built yet.
+4. **Decay half-life.** 30 / 60 / 90 are starting points. Watch federation-wide aging data once a few cases ship and re-calibrate.
+5. **Threshold gate enforcement.** Today the gates between phases (Design unlock, Execute unlock) are advisory. Decide which orgs flip to enforce — per-org or per-phase config?
+6. **Dismissal-reason visibility.** Reasons are public on the 1-pager (which is the design intent). Confirm with the first real org owner whether they want a "private dismiss" escape hatch — strongly recommend no.
+
+---
+
+## 16. Future complexity — parking lot
+
+Things that aren't sub-steps of an existing Step, or are big enough to need their own product surface. Move into the workflow as Steps gain them.
+
+**Cross-cutting features**
+- **Notifications** — email digest + in-app + Slack — affects Steps 6, 7, 9, 10. Single subsystem, many touchpoints.
+- **Search** — across use cases, agents, tools, models, feedback. The Topbar input is currently inert.
+- **Mobile / narrow-screen layout** — sidebar collapses to a hamburger, 1-pager reflows. Today: hard-set 248px sidebar.
+- **Permission model** — Viewer / Contributor / Reviewer / Admin per PRD §11.3. Today: every signed-in user can do everything.
+- **Audit log** — append-only record of every state change for compliance review. The data model already preserves the six-state machine; surface it.
+
+**Workflow-spanning extensions**
+- **Use-case forking** — clone a deployed case for a new federation entity (e.g. AAA Texas → AAA Washington adapts the Roadside Triage case).
+- **Cross-case coalition reuse** — *"these 6 endorsed your last UC — pre-invite them?"* — touches Steps 5 + 9.
+- **Versioning + diffs** — every meaningful edit creates a version, owner can diff between versions, restore.
+- **Sponsorship transfer** — when a sponsor leaves the org, transfer their backing to a successor.
+- **Multi-owner / delegation** — co-owners with equal rights, delegate inbox to a deputy.
+
+**Platform-level**
+- **Real Slack / email / calendar integrations** — listed as ⬜ under Step 4 and Step 10. Each is a non-trivial integration, not a sub-step.
+- **Per-org calibration** — score weights, decay half-lives, threshold gates, baseline numbers all become configurable per federation entity.
+- **Compliance gates** — beyond advisory; integrate with existing compliance workflows (PRD §11.4 integration list).
+- **Multi-language** — pitches and artifacts in EN/ES/PT for the AAA federation. Touches Steps 2 + 4.
+- **Analytics dashboard** — workflow completion rates, average time from Step 1 to Step 10, contributor leaderboard. Not surfaced to users in v1 (per PRD §13).
+
+**Speculative**
+- **Anonymous early-stage reactions** — boost candor, surface signal before names are at stake. Tension with public-record commitment.
+- **AI rebuttal pack** — agent reads all dismissed feedback + open questions and drafts pre-emptive board answers.
+- **Federation-wide leaderboard** — which use cases have the highest Acknowledgement Score across all clubs.
+
+---
+
+## 17. Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| v0.1 | 2026-05-19 | Initial spec post-brainstorm. Single page, 5-state feedback, abstract data model. |
+| v0.2 | 2026-05-20 | v1 shipped. Sub-nav (5 routes) replaces single page. Three-bucket Inbox UI maps onto six internal states. Welcome + WhyCard onboarding pattern added. §3b workflow blueprint replaces step-by-step plan as the living source of truth. Future Complexity parking lot added. |
 
 ---
 
 *Adapteam AI — Product Mindset*
-*skill-adoption.md · v0.1 · 2026-05-19*
-*Status: ready for implementation, awaiting threshold calibration*
+*skill-adoption.md · v0.2 · 2026-05-20*
+*Status: v1 shipped behind demo seed. Workflow blueprint live — extend by adding sub-steps to §3b.*
