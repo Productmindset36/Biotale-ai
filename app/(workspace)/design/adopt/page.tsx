@@ -1,8 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useWorkspaceState } from "@/lib/hooks/useWorkspaceState";
 import { AgentPanel, PageHeader, SectionCard } from "../../_components/AgentPanel";
+import { CasePager } from "../../_components/CasePager";
+import { ScoreCard } from "./_components/ScoreCard";
+import { CoalitionMosaic } from "./_components/CoalitionMosaic";
+import { NextMoveCard } from "./_components/NextMoveCard";
+import { ShareDialog } from "./_components/ShareDialog";
+import { AdoptWelcome } from "./_components/AdoptWelcome";
+import { WhyCard } from "./_components/WhyCard";
 
 type AdoptionResult = {
   stakeholders: { role: string; type: string; influence: string; engagement: string }[];
@@ -14,16 +21,32 @@ type AdoptionResult = {
 const PHASE_TONES = ["blue", "purple", "green", "amber"] as const;
 
 export default function AdoptPage() {
-  const { getDraft } = useWorkspaceState();
+  const { activeId, getDraft } = useWorkspaceState();
   const discover = useMemo(() => getDraft<{ result?: unknown }>("discover"), [getDraft]);
+  const [shareOpen, setShareOpen] = useState(false);
 
   return (
     <>
       <PageHeader
-        eyebrow="Design → Adopt"
-        title="Change management and adoption"
-        lede="The Adoption Agent identifies stakeholders, builds a communications plan matched to each audience, maps AI-literacy training, and phases the rollout from pre-launch through optimise."
+        eyebrow="Adopt · Overview"
+        title="Your case at a glance."
+        lede="The 1-pager, who's endorsed, and the one thing you should do next."
       />
+
+      <AdoptWelcome />
+
+      <div className="ws-adopt-overview-grid">
+        <div className="ws-adopt-overview-main">
+          <NextMoveCard useCaseId={activeId} />
+          <SectionCard title="1-pager preview">
+            <CasePager useCaseId={activeId} mode="preview" onShare={() => setShareOpen(true)} />
+          </SectionCard>
+        </div>
+        <aside className="ws-adopt-overview-side">
+          <ScoreCard useCaseId={activeId} />
+          <CoalitionMosaic useCaseId={activeId} />
+        </aside>
+      </div>
 
       <AgentPanel<AdoptionResult>
         agent="adoption"
@@ -155,6 +178,8 @@ export default function AdoptPage() {
           </>
         )}
       />
+
+      <ShareDialog open={shareOpen} onClose={() => setShareOpen(false)} />
     </>
   );
 }

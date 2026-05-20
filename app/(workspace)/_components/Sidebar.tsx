@@ -4,7 +4,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import { decodeWorkspaceCookie, isDesignUnlocked, isExecuteUnlocked, WORKSPACE_COOKIE_NAME } from "@/lib/workspace-state";
 import { LockGate } from "./LockGate";
 import { Logo } from "./Logo";
-import { DepartmentSelect } from "./DepartmentSelect";
+import { UseCasePicker } from "./UseCasePicker";
 import { UserMenu } from "./UserMenu";
 
 type NavItem = {
@@ -123,9 +123,10 @@ export async function Sidebar() {
         </div>
         <div className="ws-brand-meta">
           <div className="ws-brand-name">adapteam.ai</div>
-          <DepartmentSelect />
         </div>
       </div>
+
+      <UseCasePicker />
 
       <nav className="ws-sidebar-nav">
         <Link href="/dashboard" className={`ws-nav-item${currentPath === "/dashboard" ? " is-active" : ""}`}>

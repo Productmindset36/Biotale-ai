@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { useUser } from "@clerk/nextjs";
 import { useOnboarding } from "@/lib/hooks/useOnboarding";
 import { useWorkspaceState } from "@/lib/hooks/useWorkspaceState";
+import { useMode } from "@/lib/hooks/useMode";
 import { AAA_CATALOG, type AAASummary } from "@/lib/aaa-catalog";
 import { CitationsPill } from "../_components/Citations";
 
@@ -124,18 +125,20 @@ const URGENCY_TONE: Record<string, string> = {
 export function DashboardUseCases() {
   const { answers, hydrated } = useOnboarding();
   const { setActiveUseCaseId, activeId } = useWorkspaceState();
+  const mode = useMode();
 
   const userTeam = hydrated && answers.dept ? DEPT_TO_TEAM[answers.dept] ?? null : null;
 
   const { myDept, federation } = useMemo(() => {
+    const catalog: AAASummary[] = mode === "real" ? [] : AAA_CATALOG;
     if (!userTeam) {
-      return { myDept: [] as AAASummary[], federation: AAA_CATALOG };
+      return { myDept: [] as AAASummary[], federation: catalog };
     }
     return {
-      myDept: AAA_CATALOG.filter((u) => u.team === userTeam),
-      federation: AAA_CATALOG.filter((u) => u.team !== userTeam),
+      myDept: catalog.filter((u) => u.team === userTeam),
+      federation: catalog.filter((u) => u.team !== userTeam),
     };
-  }, [userTeam]);
+  }, [userTeam, mode]);
 
   if (!hydrated) return null;
 
@@ -162,21 +165,44 @@ export function DashboardUseCases() {
       <section style={{ marginBottom: "var(--space-7)" }}>
         <div className="ws-section-label">
           <span>
-            {myDept.length > 0
-              ? `Federation · ${federation.length} recommendations`
-              : `All use cases · ${federation.length}`}
+            {mode === "real"
+              ? "Your use cases · 0"
+              : myDept.length > 0
+                ? `Federation · ${federation.length} recommendations`
+                : `All use cases · ${federation.length}`}
           </span>
         </div>
-        <div className="ws-grid-auto" style={{ marginTop: "var(--space-4)" }}>
-          {federation.map((uc) => (
-            <UseCaseCard
-              key={uc.id}
-              uc={uc}
-              active={uc.id === activeId}
-              onSelect={() => setActiveUseCaseId(uc.id)}
-            />
-          ))}
-        </div>
+        {federation.length === 0 ? (
+          <div
+            style={{
+              marginTop: "var(--space-4)",
+              padding: "var(--space-6)",
+              border: "1px dashed var(--border)",
+              borderRadius: "var(--r-md)",
+              background: "var(--white)",
+              color: "var(--t2)",
+              fontSize: 13,
+              lineHeight: 1.6,
+            }}
+          >
+            No use cases yet. Head to{" "}
+            <Link href="/plan/discover" style={{ color: "var(--blue)", fontWeight: 600 }}>
+              Plan / Discover
+            </Link>{" "}
+            to vibe-code your first one end to end.
+          </div>
+        ) : (
+          <div className="ws-grid-auto" style={{ marginTop: "var(--space-4)" }}>
+            {federation.map((uc) => (
+              <UseCaseCard
+                key={uc.id}
+                uc={uc}
+                active={uc.id === activeId}
+                onSelect={() => setActiveUseCaseId(uc.id)}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </>
   );
@@ -192,11 +218,19 @@ function UseCaseCard({
   onSelect: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
       className={`ws-card ws-card-pad ws-card-rule${active ? " is-active" : ""}`}
       data-tone={URGENCY_TONE[uc.urgency] ?? "blue"}
+      style={{ cursor: "pointer" }}
     >
       <div className="ws-row" style={{ justifyContent: "space-between", gap: "var(--space-3)" }}>
         <span className="ws-badge" data-tone={URGENCY_TONE[uc.urgency] ?? "blue"}>
@@ -263,7 +297,7 @@ function UseCaseCard({
           </span>
         )}
       </div>
-    </button>
+    </div>
   );
 }
 

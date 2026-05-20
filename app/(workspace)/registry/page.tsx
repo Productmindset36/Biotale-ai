@@ -8,6 +8,7 @@ import { CitationsPill } from "../_components/Citations";
 import { RegistryDrawer, type DrawerSelection } from "../_components/RegistryDrawer";
 import { REGISTRY_AGENTS, REGISTRY_TOOLS, REGISTRY_MODELS } from "@/lib/registry-data";
 import { AAA_CATALOG, getUseCase } from "@/lib/aaa-catalog";
+import { useMode } from "@/lib/hooks/useMode";
 
 type Tab = "use-cases" | "agents" | "tools" | "models";
 
@@ -80,6 +81,7 @@ export default function RegistryPage() {
   const [tab, setTab] = useState<Tab>("use-cases");
   const [apiUseCases, setApiUseCases] = useState<UseCaseRow[]>([]);
   const [selection, setSelection] = useState<DrawerSelection>(null);
+  const mode = useMode();
 
   useEffect(() => {
     fetch("/api/use-cases")
@@ -89,6 +91,7 @@ export default function RegistryPage() {
   }, []);
 
   const useCases = useMemo(() => {
+    if (mode === "real") return apiUseCases;
     const seen = new Set(apiUseCases.map((u) => u.id));
     const catalogRows: UseCaseRow[] = AAA_CATALOG.filter((u) => !seen.has(u.id)).map((u) => ({
       id: u.id,
@@ -99,7 +102,7 @@ export default function RegistryPage() {
       status: u.status,
     }));
     return [...apiUseCases, ...catalogRows];
-  }, [apiUseCases]);
+  }, [apiUseCases, mode]);
 
   return (
     <div className="ws-page">

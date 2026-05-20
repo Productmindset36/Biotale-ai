@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useWorkspaceState } from "@/lib/hooks/useWorkspaceState";
+import { useMode } from "@/lib/hooks/useMode";
 
 /**
  * One-shot boot effect: on first visit, seed a default AAA Texas active use
@@ -17,21 +18,26 @@ const PRE_COMPLETED_PHASES = ["discover", "research", "invest"] as const;
 
 export function WorkspaceBoot() {
   const { activeId, completion, setActiveUseCaseId, markPhaseComplete } = useWorkspaceState();
+  const mode = useMode();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    // Real mode = no demo seed. User picks/creates their own use case via the
+    // sidebar picker or the Discover flow.
+    if (mode === "real") return;
     if (!activeId) {
       setActiveUseCaseId(DEFAULT_ACTIVE_ID);
     }
-  }, [activeId, setActiveUseCaseId]);
+  }, [activeId, setActiveUseCaseId, mode]);
 
   useEffect(() => {
+    if (mode === "real") return;
     if (!activeId) return;
     if (activeId !== DEFAULT_ACTIVE_ID) return;
     for (const p of PRE_COMPLETED_PHASES) {
       if (!completion[p]) markPhaseComplete(p);
     }
-  }, [activeId, completion, markPhaseComplete]);
+  }, [activeId, completion, markPhaseComplete, mode]);
 
   return null;
 }

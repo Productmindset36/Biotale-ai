@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWorkspaceState } from "@/lib/hooks/useWorkspaceState";
+import { useMode } from "@/lib/hooks/useMode";
 import { PageHeader } from "../../_components/AgentPanel";
 import { getMockResponse } from "@/app/api/agent/mocks";
 import { AAA_CATALOG, getDefaultProblem, getUseCase, type AAASummary } from "@/lib/aaa-catalog";
@@ -249,10 +250,17 @@ function DiscoveredUseCases({
   activeId: string | null;
   setActiveUseCaseId: (id: string | null) => void;
 }) {
+  const mode = useMode();
+  const catalog: AAASummary[] = mode === "real" ? [] : AAA_CATALOG;
+
   return (
     <section style={{ marginTop: "var(--space-7)" }}>
       <div className="ws-section-label">
-        <span>Discovered use cases · {AAA_CATALOG.length} across the federation</span>
+        <span>
+          {mode === "real"
+            ? "Discovered use cases · 0 (real mode)"
+            : `Discovered use cases · ${catalog.length} across the federation`}
+        </span>
       </div>
       <p
         style={{
@@ -264,20 +272,22 @@ function DiscoveredUseCases({
           lineHeight: 1.55,
         }}
       >
-        Every use case the federation has surfaced through Discover — across all six operating
-        areas. Click one to make it the active use case; the live intelligence panel above and
-        every downstream phase will re-populate.
+        {mode === "real"
+          ? "No use cases yet. Describe a problem above and Discover Agent will turn it into one."
+          : "Every use case the federation has surfaced through Discover — across all six operating areas. Click one to make it the active use case; the live intelligence panel above and every downstream phase will re-populate."}
       </p>
-      <div className="ws-grid-auto">
-        {AAA_CATALOG.map((uc) => (
-          <DiscoveredCard
-            key={uc.id}
-            uc={uc}
-            active={uc.id === activeId}
-            onSelect={() => setActiveUseCaseId(uc.id)}
-          />
-        ))}
-      </div>
+      {catalog.length > 0 && (
+        <div className="ws-grid-auto">
+          {catalog.map((uc) => (
+            <DiscoveredCard
+              key={uc.id}
+              uc={uc}
+              active={uc.id === activeId}
+              onSelect={() => setActiveUseCaseId(uc.id)}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useWorkspaceState } from "@/lib/hooks/useWorkspaceState";
+import { getUseCase } from "@/lib/aaa-catalog";
 
 type Crumb = { label: string; href: string };
 
@@ -50,10 +52,22 @@ function buildCrumbs(pathname: string): Crumb[] {
   return crumbs;
 }
 
+function shortenTitle(title: string, max = 32): string {
+  if (title.length <= max) return title;
+  return title.slice(0, max - 1).trimEnd() + "…";
+}
+
 export function Topbar() {
   const pathname = usePathname();
   const crumbs = buildCrumbs(pathname);
   const lastIndex = crumbs.length - 1;
+  const { activeId } = useWorkspaceState();
+  const activeCase = getUseCase(activeId);
+  const ucCrumbLabel = activeCase
+    ? shortenTitle(activeCase.title)
+    : activeId
+      ? "Use case"
+      : null;
 
   return (
     <header className="ws-topbar">
@@ -61,6 +75,14 @@ export function Topbar() {
         <Link href="/dashboard" className="ws-breadcrumb-link ws-breadcrumb-root">
           workspace
         </Link>
+        {ucCrumbLabel && (
+          <span className="ws-row-2">
+            <span className="ws-breadcrumb-sep">›</span>
+            <span className="ws-breadcrumb-uc" title={activeCase?.title ?? "Active use case"}>
+              {ucCrumbLabel}
+            </span>
+          </span>
+        )}
         {crumbs.map((c, i) => (
           <span key={`${c.href}-${i}`} className="ws-row-2">
             <span className="ws-breadcrumb-sep">/</span>

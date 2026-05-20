@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWorkspaceState } from "@/lib/hooks/useWorkspaceState";
+import { useMode } from "@/lib/hooks/useMode";
 import { AgentPanel, PageHeader, SectionCard } from "../../_components/AgentPanel";
 import { AAA_CATALOG, getUseCase } from "@/lib/aaa-catalog";
 import { CitationsPill } from "../../_components/Citations";
@@ -51,6 +52,7 @@ const QUADRANT_TONE: Record<string, string> = {
 export default function InvestPage() {
   const router = useRouter();
   const { activeId, setActiveUseCaseId, getDraft } = useWorkspaceState();
+  const mode = useMode();
   const [repository, setRepository] = useState<Repository>([]);
   const [loadingRepo, setLoadingRepo] = useState(true);
 
@@ -75,9 +77,14 @@ export default function InvestPage() {
         if (alive) setLoadingRepo(false);
       }
 
-      // API empty / unauthenticated → fall back to the AAA catalog so the
-      // repository always shows the 7 seeded use cases.
+      // API empty / unauthenticated → fall back to the AAA catalog in demo
+      // mode. In real mode, leave the repository empty so the user only sees
+      // what they've built themselves.
       if (!alive) return;
+      if (mode === "real") {
+        setRepository([]);
+        return;
+      }
       const catalogRows: Repository = AAA_CATALOG.map((uc) => ({
         id: uc.id,
         title: uc.title,
@@ -93,7 +100,7 @@ export default function InvestPage() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [mode]);
 
   return (
     <div className="ws-page">

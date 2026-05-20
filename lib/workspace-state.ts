@@ -24,16 +24,22 @@ export type WorkspacePhase = (typeof WORKSPACE_PHASES)[number];
 
 export type PhaseCompletion = Partial<Record<WorkspacePhase, boolean>>;
 
+export type WorkspaceMode = "demo" | "real";
+
 export type WorkspaceCookiePayload = {
   activeId: string | null;
   completions: PhaseCompletion;
+  mode: WorkspaceMode;
 };
 
 const ACTIVE_KEY = "ws.active";
+const MODE_KEY = "ws.mode";
 const DRAFT_PREFIX = "ws.draft.";
 const COMPLETION_KEY = "ws.completions";
 const COOKIE_NAME = "__ws_active";
 const COOKIE_MAX_AGE_DAYS = 90;
+
+export const DEFAULT_MODE: WorkspaceMode = "demo";
 
 function isBrowser() {
   return typeof window !== "undefined";
@@ -66,11 +72,16 @@ function writeCookie(payload: WorkspaceCookiePayload) {
 }
 
 export function decodeWorkspaceCookie(value: string | undefined | null): WorkspaceCookiePayload {
-  if (!value) return { activeId: null, completions: {} };
+  if (!value) return { activeId: null, completions: {}, mode: DEFAULT_MODE };
   try {
-    return JSON.parse(decodeURIComponent(value)) as WorkspaceCookiePayload;
+    const parsed = JSON.parse(decodeURIComponent(value)) as Partial<WorkspaceCookiePayload>;
+    return {
+      activeId: parsed.activeId ?? null,
+      completions: parsed.completions ?? {},
+      mode: parsed.mode === "real" ? "real" : DEFAULT_MODE,
+    };
   } catch {
-    return { activeId: null, completions: {} };
+    return { activeId: null, completions: {}, mode: DEFAULT_MODE };
   }
 }
 
@@ -160,12 +171,26 @@ export function lastActivePhase(completion: PhaseCompletion): WorkspacePhase | n
   return ordered.find((p) => completion[p]) ?? null;
 }
 
+/* ─── mode (demo ↔ real) ─────────────────────────────────────────── */
+
+export function getMode(): WorkspaceMode {
+  if (!isBrowser()) return DEFAULT_MODE;
+  return window.localStorage.getItem(MODE_KEY) === "real" ? "real" : "demo";
+}
+
+export function setMode(mode: WorkspaceMode): void {
+  if (!isBrowser()) return;
+  window.localStorage.setItem(MODE_KEY, mode);
+  syncCookie();
+}
+
 /* ─── cookie sync ────────────────────────────────────────────────── */
 
 function syncCookie() {
   const activeId = getActiveUseCaseId();
   const completions = activeId ? getPhaseCompletion(activeId) : {};
-  writeCookie({ activeId, completions });
+  const mode = getMode();
+  writeCookie({ activeId, completions, mode });
 }
 
 /* ─── cross-tab sync helper ──────────────────────────────────────── */
@@ -177,6 +202,7 @@ export function subscribeToWorkspaceChanges(handler: () => void): () => void {
     if (
       e.key === ACTIVE_KEY ||
       e.key === COMPLETION_KEY ||
+      e.key === MODE_KEY ||
       e.key.startsWith(DRAFT_PREFIX)
     ) {
       handler();
